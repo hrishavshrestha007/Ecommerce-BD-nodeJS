@@ -39,7 +39,7 @@ async function initializeDatabase() {
     let productsData = [];
     try {
       const response = await axios.get('http://backend.restapi.co.za/items/products');
-      console.log('API response:', response.data);
+      //console.log('API response:', response.data);
       if (Array.isArray(response.data)) {
         productsData = response.data;
       } else if (response.data.data) {

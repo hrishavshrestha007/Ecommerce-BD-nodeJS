@@ -8,6 +8,8 @@ const db = require('./models');
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 const initRoutes = require('./routes/initRoutes');
+const productRoutes = require('./routes/productsRoutes');
+const categoryRoutes = require('./routes/categoryRoutes');
 
 var app = express();
 
@@ -24,6 +26,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/api', initRoutes);
+app.use('/api/product', productRoutes);
+app.use('/api/category', categoryRoutes);
 
 // error handler
 app.use(function(err, req, res, next) {
