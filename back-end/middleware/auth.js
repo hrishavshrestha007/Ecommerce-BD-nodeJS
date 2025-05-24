@@ -45,8 +45,8 @@ function isAuth(req, res, next) {
 
         // Attach the user ID (from the token payload) to the request object for further use
         req.user = decoded.sub;
-        next()// Proceed to the next middleware or route handler
-    })
+        next();// Proceed to the next middleware or route handler
+    });
 }
 
 // Check if user is admin
