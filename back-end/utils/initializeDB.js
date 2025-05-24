@@ -23,10 +23,13 @@ async function initializeDatabase() {
 
     // 2. Create Admin User
     const hashedPassword = await bcrypt.hash('P@ssword2023', 10);
+    const salt = await bcrypt.genSalt(10);
     await User.create({
       username: 'Admin',
       email: 'admin@noroff.no',
       password: hashedPassword,
+      encryptedPassword: hashedPassword,
+      salt: salt,
       firstname: 'Admin',
       lastname: 'Support',
       address: 'Online',
@@ -84,4 +87,4 @@ async function initializeDatabase() {
     return { success: false, message: error.message || 'Unknown error occurred' };
   }
 }
- module.exports = initializeDatabase;
+module.exports = initializeDatabase;

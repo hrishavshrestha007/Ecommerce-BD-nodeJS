@@ -6,24 +6,24 @@ class CategoryService {
     // Get all categories
     async getAllCategory() {
         try {
-          const categories = await this.Category.findAll({
-            // Remove the isDeleted filter completely
-            attributes: ['id', 'name', 'createdAt'],
-            order: [['createdAt', 'DESC']]
-          });
-      
-          return {
-            success: true,
-            data: categories
-          };
+            const categories = await this.Category.findAll({
+                // Remove the isDeleted filter completely
+                attributes: ['id', 'name', 'createdAt'],
+                order: [['createdAt', 'DESC']]
+            });
+
+            return {
+                success: true,
+                data: categories
+            };
         } catch (error) {
-          console.error('CategoryService Error:', error);
-          return {
-            success: false,
-            message: 'Failed to fetch categories'
-          };
+            console.error('CategoryService Error:', error);
+            return {
+                success: false,
+                message: 'Failed to fetch categories'
+            };
         }
-      }
+    }
 
     // Get category by ID
     async getCategoryById(id) {
@@ -68,11 +68,11 @@ class CategoryService {
                 { name: newName },
                 { where: { id } }
             );
-            
+
             if (affectedRows === 0) {
                 return { success: false, message: 'Category not found' };
             }
-            
+
             return { success: true };
         } catch (error) {
             console.error('Update category error:', error);
@@ -83,15 +83,14 @@ class CategoryService {
     // Soft delete category (Admin only)
     async delete(id) {
         try {
-            const [affectedRows] = await this.Category.update(
-                { isDeleted: true },
-                { where: { id } }
-            );
-            
+            const affectedRows = await this.Category.destroy({
+                where: { id } // Correctly wrap the where clause
+            });
+    
             if (affectedRows === 0) {
                 return { success: false, message: 'Category not found' };
             }
-            
+    
             return { success: true };
         } catch (error) {
             console.error('Delete category error:', error);

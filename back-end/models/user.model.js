@@ -25,6 +25,14 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.STRING,
       allowNull: false
     },
+    encryptedPassword: { 
+      type: DataTypes.BLOB,  
+      allowNull: false,
+    },
+    salt: { 
+      type: DataTypes.BLOB,  
+      allowNull: false,
+    },
     address: {
       type: DataTypes.STRING,
       allowNull: false

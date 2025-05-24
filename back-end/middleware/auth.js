@@ -49,4 +49,16 @@ function isAuth(req, res, next) {
     })
 }
 
-module.exports = { isAuth };// Export the middleware function for use in other parts of the application
+// Check if user is admin
+const isAdmin = (req, res, next) => {
+    if (req.user?.role !== 'admin') {
+        return res.status(403).json({
+            status: 'error',
+            statuscode: 403,
+            data: { message: 'Admin access required' }
+        });
+    }
+    next();
+}
+
+module.exports = { isAuth, isAdmin };// Export the middleware function for use in other parts of the application

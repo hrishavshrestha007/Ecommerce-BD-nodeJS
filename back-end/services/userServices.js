@@ -1,0 +1,40 @@
+const bcrypt = require('bcrypt');
+
+class UserService {
+    constructor(db) {
+        this.db = db
+        this.users = db.User
+    }
+
+    async create(data) { // Create a new user
+        return this.users.create(data) // Assuming data is an object with user details
+    }
+
+
+    async getUser(username, password, isEmail) {
+        let user = null;
+        if (isEmail) {
+            // If isEmail is true, search by email instead of username
+            user = await this.users.findOne({ where: { email: username } });
+        } else {
+            // If isEmail is false, search by username
+            user = await this.users.findOne({ where: { username } });
+        }
+
+        if (!user) {
+            // Throw an error or return a meaningful response
+            throw new Error('User not found.');
+        }
+
+        const encryptedPasswordString = user.encryptedPassword.toString();
+        // Validate the password
+        const isPasswordValid = bcrypt.compareSync(password, encryptedPasswordString);
+        if (!isPasswordValid) {
+            throw new Error('Invalid password.');
+        }
+
+        return user ? user.toJSON() : null;
+    }
+}
+// Fetch all users export the UserService class
+module.exports = UserService

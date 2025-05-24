@@ -6,10 +6,14 @@ var logger = require('morgan');
 const db = require('./models');
 
 var indexRouter = require('./routes/index');
-var usersRouter = require('./routes/users');
+var usersRoutes = require('./routes/usersRoutes');
 const initRoutes = require('./routes/initRoutes');
 const productRoutes = require('./routes/productsRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
+const membershipRoutes = require('./routes/membershipRoutes');
+const userAuthRoutes = require('./routes/userAuthRoutes');
+const brandRoutes = require('./routes/brandRoutes');
+const searchRoutes = require('./routes/searchRoutes');
 
 var app = express();
 
@@ -24,13 +28,17 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', indexRouter);
-app.use('/users', usersRouter);
+app.use('/users', usersRoutes);
 app.use('/api', initRoutes);
-app.use('/api/product', productRoutes);
-app.use('/api/category', categoryRoutes);
+app.use('/products', productRoutes);
+app.use('/categories', categoryRoutes);
+app.use('/membership', membershipRoutes);
+app.use('/auth', userAuthRoutes);
+app.use('/brands', brandRoutes);
+app.use('/search', searchRoutes);
 
 // error handler
-app.use(function(err, req, res, next) {
+app.use(function (err, req, res, next) {
   // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};

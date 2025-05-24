@@ -2,15 +2,17 @@ class ProductService {
     constructor(db) {
         this.db = db;
         this.Product = db.Product;
+        this.Category = db.Category;
+        this.Brand = db.Brand;
     }
-    
+
     async getAllProducts() {
         try {
             const products = await this.Product.findAll({
                 where: { isDeleted: false },
                 include: ['Category', 'Brand']
             });
-    
+
             const formattedProducts = products.map(product => ({
                 name: product.name,
                 id: product.id,
@@ -21,12 +23,12 @@ class ProductService {
                 quantity: product.quantity,
                 isdeleted: product.isDeleted ? 1 : 0,
                 createdAt: product.createdAt,
-                BrandId: product.brandId,
-                CategoryId: product.categoryId,
+                brandId: product.brandId,
+                categoryId: product.categoryId,
                 brand: product.Brand?.name || null,
                 category: product.Category?.name || null
             }));
-    
+
             return {
                 success: true,
                 data: formattedProducts,
@@ -40,7 +42,7 @@ class ProductService {
             };
         }
     }
-    
+
 
     async getProductById(id) {
         try {
@@ -59,17 +61,17 @@ class ProductService {
                     }
                 ]
             });
-    
+
             if (!product) {
-                return { 
-                    success: false, 
-                    message: 'Product not found' 
+                return {
+                    success: false,
+                    message: 'Product not found'
                 };
             }
-    
+
             // Convert to plain object and format response
             const productData = product.get({ plain: true });
-            
+
             return {
                 success: true,
                 data: {
@@ -84,8 +86,8 @@ class ProductService {
                         quantity: productData.quantity,
                         isdeleted: 0,
                         createdAt: productData.createdAt,
-                        BrandId: productData.BrandId,
-                        CategoryId: productData.CategoryId,
+                        brandId: productData.brandId,
+                        categoryId: productData.categoryId,
                         brand: productData.Brand.name,
                         category: productData.Category.name
                     }
@@ -93,17 +95,16 @@ class ProductService {
             };
         } catch (error) {
             console.error('Error fetching product:', error);
-            return { 
-                success: false, 
-                message: 'Database error' 
+            return {
+                success: false,
+                message: 'Database error'
             };
         }
     }
 
     async createProduct(productData) {
         try {
-            const product = await this.products.create(productData);
-            return product;
+            return await this.Product.create(productData);
         } catch (error) {
             throw new Error('Error creating product: ' + error.message);
         }
@@ -111,14 +112,67 @@ class ProductService {
 
     async updateProduct(id, productData) {
         try {
-            const product = await this.products.findByPk(id);
+            const product = await this.Product.findByPk(id);
             if (!product) {
                 throw new Error('Product not found');
             }
-            await product.update(productData);
-            return product;
+            productData.id = id; // Ensure the ID is set correctly
+
+            const [affectedRows] = await this.Product.update(
+                productData,
+                { where: { id } }
+            );
+
+            if (affectedRows === 0) {
+                return { success: false, message: 'product not found' };
+            }
+
+            const updatedData = await this.Product.findByPk(id, {
+                include: [
+                    { model: this.Brand, attributes: ['name'] },
+                    { model: this.Category, attributes: ['name'] }
+                ]
+            });
+            console.log('Updated product:', updatedData);
+            return {
+                success: true,
+                data: {
+                    result: "Product updated successfully",
+                    products: {
+                        id: updatedData.id,
+                        name: updatedData.name,
+                        description: updatedData.description,
+                        unitprice: updatedData.unitprice,
+                        date_added: updatedData.createdAt,
+                        imgurl: updatedData.imgurl,
+                        quantity: updatedData.quantity,
+                        isdeleted: 0,
+                        createdAt: updatedData.createdAt,
+                        brandId: updatedData.brandId,
+                        categoryId: updatedData.categoryId,
+                        brand: updatedData.Brand.name,
+                        category: updatedData.Category.name
+                    }
+                }
+            };
         } catch (error) {
             throw new Error('Error updating product: ' + error.message);
+        }
+    }
+
+    async deleteProduct(id) {
+        try {
+            const product = await this.Product.findByPk(id);
+            if (!product) {
+                return { success: false, message: 'Product not found' };
+            }
+
+            product.isDeleted = true; // Soft delete
+            await product.save();
+
+            return { success: true, message: 'Product deleted successfully' };
+        } catch (error) {
+            throw new Error('Error deleting product: ' + error.message);
         }
     }
 }
