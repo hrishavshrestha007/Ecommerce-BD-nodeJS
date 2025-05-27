@@ -76,7 +76,7 @@ router.post('/', isAuth, async (req, res) => {
 
         res.json({
             status: 'success',
-            statuscode: 201,
+            statuscode: 200,
             data: {
                 message: result.message
             }
@@ -97,5 +97,47 @@ router.post('/', isAuth, async (req, res) => {
     }
 });
 
+
+router.post('/checkout/now', isAuth, async (req, res) => {
+    try {
+        const userId = req.user; // Assuming user authentication middleware sets req.user
+
+        // Delegate the checkout process to the cartService
+        const result = await cartService.checkoutCart(userId);
+
+        if (!result.success) {
+            const statusCode = result.statuscode || 400; // Use 400 or a code returned by the service
+            return res.status(statusCode).json({
+                status: 'error',
+                statuscode: statusCode,
+                data: {
+                    message: result.message
+                }
+            });
+        }
+        
+
+        res.status(200).json({
+            status: 'success',
+            statuscode: 200,
+            data: {
+                message: 'Checkout successful',
+                order: result.order
+            }
+        });
+    } catch (error) {
+        console.error('Checkout route error:', error);
+        res.status(500).json({
+            status: 'error',
+            statuscode: 500,
+            data: {
+                message: 'Internal server error',
+                ...(process.env.NODE_ENV === 'development' && {
+                    error: error.message
+                })
+            }
+        });
+    }
+});
 
 module.exports = router;

@@ -96,17 +96,16 @@ router.post('/login', async (req, res) => {
         // Add to active tokens set
         tokenStorage.add(token);
 
-        // Respond with success
+        // Respond with success in the format shown in the image
         return res.status(200).json({
-            message: 'Login successful.',
-            token,
-            user: {
-                username: user.username,
+            result: "success",
+            statuscode: 200,
+            data: {
+                result: "You are logged in",
+                id: user.id,
                 email: user.email,
-                firstname: user.firstname,
-                lastname: user.lastname,
-                address: user.address,
-                phone: user.phone
+                name: user.firstname + (user.lastname ? ' ' + user.lastname : '') || "New User",
+                token: token
             }
         });
     } catch (error) {
