@@ -1,50 +1,55 @@
 const express = require('express');
 const router = express.Router();
-const db = require('../models');
-const OrderService = require('../services/orderServices');    
-const orderService = new OrderService(db);
-const { isAuth } = require('../middleware/auth');
+const orderService = require('../services/orderServices');
+const { isAuth, isAdmin } = require('../middleware/auth');
+const cartService = require('../services/cartServices');
 
-
-router.get('/orders', isAuth, async (req, res) => {
+// Get all orders for the authenticated user
+router.get('/', isAuth, async (req, res, next) => {
     try {
-        const userId = req.user.id; // Assuming `req.user` contains the authenticated user's details
+        const userId = req.user;
         if (!userId) {
-            return res.status(401).json({ error: 'Unauthorized: User not found in token' });
+          return res.status(400).json({ error: 'User ID is required' });
         }
+        const orders = await orderService.getUserOrders(userId); 
+        res.json(orders);
+      } catch (error) {
+        console.error('Error fetching user orders:', error);
+        res.status(500).json({ error: 'Internal Server Error' });
+      }
+    });
 
-        const orders = await orderService.getOrdersByUserId(userId);
-
-        if (!orders || orders.length === 0) {
-            return res.status(404).json({
-                status: 'error',
-                statuscode: 404,
-                data: {
-                    message: 'No orders found for the user'
-                }
-            });
+// Get specific order by orderNumber
+router.get('/:orderNumber', isAuth, async (req, res, next) => {
+    try {
+        const { orderNumber } = req.params;
+        const userId = req.user;
+    
+        if (!orderNumber || !userId) {
+          return res.status(400).json({ error: 'Missing orderNumber or userId' });
         }
+    
+        const order = await orderService.getOrderByNumber(orderNumber, userId);
+        res.status(200).json(order);
+      } catch (error) {
+        console.error('Error in getOrderByNumber route:', error.message);
+        res.status(500).json({ error: error.message });
+      }
+    });
 
-        // Standardize response format
-        res.json({
-            status: 'success',
-            statuscode: 200,
-            data: orders
-        });
 
+// Update order status (admin only)
+router.patch('/:orderNumber/status', isAuth, isAdmin, async (req, res) => {
+    try {
+      const order = await orderService.updateOrderStatus(
+        req.params.orderNumber,
+        req.body.status,
+        req.user.id
+      );
+      res.json(order);
     } catch (error) {
-        console.error('Route handler error:', error);
-        res.status(500).json({
-            status: 'error',
-            statuscode: 500,
-            data: {
-                message: 'Internal server error',
-                ...(process.env.NODE_ENV === 'development' && {
-                    error: error.message
-                })
-            }
-        });
+      res.status(500).json({ error: error.message });
     }
-});
+  });
 
 module.exports = router;

@@ -59,8 +59,7 @@ class CartService {
         }
 
 
-        // If product does not exist, insert a new record
-        // check if cart exists, if not create a new cart for the user
+
         const cartCheckSql = "SELECT id FROM Carts WHERE userId = ?";
         const [cartCheckResult] = await this.db.query(cartCheckSql, [userId]);
         console.log('Cart check result:', cartCheckResult);
@@ -154,9 +153,6 @@ class CartService {
           );
           
           const orderId = orderResult.insertId;
-    
-          // Create order items and clear cart (existing code)
-          // ... rest of your checkout logic ...
     
           await this.db.query('COMMIT');
           

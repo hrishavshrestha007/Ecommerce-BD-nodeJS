@@ -49,16 +49,18 @@ function isAuth(req, res, next) {
     });
 }
 
-// Check if user is admin
+
 const isAdmin = (req, res, next) => {
-    if (req.user?.role !== 'admin') {
-        return res.status(403).json({
-            status: 'error',
-            statuscode: 403,
-            data: { message: 'Admin access required' }
-        });
+    // Check for either 'role === 'admin'' or 'isAdmin === true'
+    // depending on your user model
+    if (req.user.role !== 'admin' && req.user.isAdmin !== true) {
+      return res.status(403).json({
+        status: 'error',
+        statuscode: 403,
+        data: { message: 'Admin access required' }
+      });
     }
     next();
-}
+  };
 
 module.exports = { isAuth, isAdmin };// Export the middleware function for use in other parts of the application
