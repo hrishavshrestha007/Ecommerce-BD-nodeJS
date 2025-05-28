@@ -12,6 +12,14 @@ module.exports = (sequelize, DataTypes) => {
     total: {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: false
+    },
+    membershipId: { // Add this field explicitly
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: 'Memberships', // Ensure this matches your Membership table name
+        key: 'id'
+      }
     }
   }, {
     timestamps: true,
@@ -21,7 +29,7 @@ module.exports = (sequelize, DataTypes) => {
 
   Order.associate = models => {
     Order.belongsTo(models.User, { foreignKey: 'userId' });
-    Order.belongsTo(models.Membership, { foreignKey: 'membershipId' });
+    Order.belongsTo(models.Membership, { foreignKey: 'membershipId'});
     Order.hasMany(models.OrderItem, { foreignKey: 'orderId' });
   };
 

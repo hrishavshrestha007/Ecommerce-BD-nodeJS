@@ -73,7 +73,7 @@ async function initializeDatabase() {
     await Product.bulkCreate(productsData.map(product => ({
       name: product.name || 'Unnamed Product',
       description: product.description || 'No description',
-      unitPrice: product.unitprice || 0,
+      unitPrice: product.price || 0,
       imgUrl: product.imgurl || '',
       quantity: product.quantity || 10,
       brandId: brands.indexOf(product.brand) + 1,

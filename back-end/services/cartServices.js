@@ -94,85 +94,138 @@ class CartService {
     }
 
     async checkoutCart(userId) {
-        try {
-          await this.db.query('START TRANSACTION');
-    
-          // Get cart items
-          const [cartItems] = await this.db.query(
-            `SELECT CI.id, CI.quantity, P.unitPrice 
-             FROM CartItems CI 
-             JOIN Carts C ON C.id = CI.cartId 
-             JOIN Products P ON P.id = CI.productId 
-             WHERE C.userId = ?`, 
-            [userId]
-          );
-    
-          if (cartItems.length === 0) {
-            await this.db.query('ROLLBACK');
-            return { success: false, message: 'Cart is empty' };
+      try {
+          // Get the cart ID for the user
+          const cartSql = "SELECT id FROM Carts WHERE userId = ?";
+          const [cartResult] = await this.db.query(cartSql, [userId]);
+  
+          if (cartResult.length === 0) {
+              return {
+                  success: false,
+                  message: "No cart found for this user"
+              };
           }
-    
-          // Calculate total
-          const totalAmount = cartItems.reduce(
-            (sum, item) => sum + (item.quantity * item.unitPrice), 
-            0
-          );
-    
-          // Generate unique order number
-          let orderNumber;
-          let isUnique = false;
-          let attempts = 0;
-          
-          // Ensure uniqueness with retry logic
-          while (!isUnique && attempts < 5) {
-            orderNumber = generateOrderNumber();
-            const [existing] = await this.db.query(
-              'SELECT id FROM Orders WHERE orderNumber = ?',
-              [orderNumber]
-            );
-            if (existing.length === 0) {
-              isUnique = true;
-            }
-            attempts++;
+  
+          const cartId = cartResult[0].id;
+  
+          // Check if there are items in the cart
+          const itemsSql = `
+              SELECT CI.id, CI.quantity, CI.productId, P.unitPrice 
+              FROM CartItems CI 
+              LEFT JOIN Products P ON P.id = CI.productId 
+              WHERE CI.cartId = ?`;
+          const [itemsResult] = await this.db.query(itemsSql, [cartId]);
+  
+          if (itemsResult.length === 0) {
+              return {
+                  success: false,
+                  message: "Cart is empty"
+              };
           }
-    
-          if (!isUnique) {
-            await this.db.query('ROLLBACK');
-            return { 
-              success: false, 
-              message: 'Failed to generate unique order number' 
-            };
+  
+          // Calculate total price
+          let totalPrice = 0;
+          for (const item of itemsResult) {
+              totalPrice += item.quantity * item.unitPrice;
           }
-    
-          // Create order
-          const [orderResult] = await this.db.query(
-            `INSERT INTO Orders 
-             (userId, total, status, orderNumber, createdAt, updatedAt) 
-             VALUES (?, ?, 'Ordered', ?, now(), now())`,
-            [userId, totalAmount, orderNumber]
-          );
-          
+  
+          // Check user's previous orders for discount eligibility
+          const oldOrdersSql = `
+              SELECT OI.quantity 
+              FROM OrderItems OI 
+              LEFT JOIN Orders O ON O.id = OI.orderId 
+              WHERE O.userId = ?`;
+          const [oldOrdersResult] = await this.db.query(oldOrdersSql, [userId]);
+          let totalOldQuantity = oldOrdersResult.reduce((sum, row) => sum + (row.quantity || 0), 0);
+  
+          // Add current cart items to the total old quantity
+          for (const item of itemsResult) {
+              totalOldQuantity += item.quantity;
+          }
+  
+          // Get user's membership details
+          const membershipSql = "SELECT membershipId FROM Users WHERE id = ?";
+          const [membershipResult] = await this.db.query(membershipSql, [userId]);
+          const membershipId = membershipResult.length > 0 ? membershipResult[0].membershipId : null;
+  
+          // Get discount percentage based on membership
+          const discountPercentageSql = "SELECT discountPercent FROM Memberships WHERE id = ?";
+          const [discountPercentageResult] = await this.db.query(discountPercentageSql, [membershipId]);
+          const discountPercentFromMembership = discountPercentageResult.length > 0 ? discountPercentageResult[0].discountPercent : 0;
+  
+          // Determine discount based on total items
+          let discountIdentifier = 0;
+          if (totalOldQuantity < 15) {
+              discountIdentifier = 0;
+          } else if (totalOldQuantity < 30) {
+              discountIdentifier = 15;
+          } else {
+              discountIdentifier = 30;
+          }
+  
+          const discountPercentSql = "SELECT discountPercent FROM Memberships WHERE minItems = ?";
+          const [discountPercentResult] = await this.db.query(discountPercentSql, [discountIdentifier]);
+          const discountPercent = discountPercentResult.length > 0 ? discountPercentResult[0].discountPercent : 0;
+  
+          // Calculate total with discount
+          const totalWithDiscount = totalPrice - (totalPrice * discountPercent / 100);
+  
+          // Create a new order
+          const orderSql = `
+              INSERT INTO Orders (orderNumber, status, total, userId, membershipId, createdAt, updatedAt) 
+              VALUES (?, 'In Progress', ?, ?, ?, NOW(), NOW())`;
+          const orderNumber = generateOrderNumber();
+          const [orderResult] = await this.db.query(orderSql, [
+              orderNumber,
+              totalWithDiscount,
+              userId,
+              membershipId
+          ]);
           const orderId = orderResult.insertId;
-    
-          await this.db.query('COMMIT');
-          
+  
+          // Insert order items
+          const orderItemsSql = `
+              INSERT INTO OrderItems (orderId, productId, quantity, unitPrice, createdAt, updatedAt) 
+              VALUES (?, ?, ?, ?, NOW(), NOW())`;
+          for (const item of itemsResult) {
+              await this.db.query(orderItemsSql, [
+                  orderId,
+                  item.productId,
+                  item.quantity,
+                  item.unitPrice
+              ]);
+          }
+  
+          // Update user's membership based on total items
+          const getMembershipIdSql = "SELECT id FROM Memberships WHERE minItems = ?";
+          const [membershipIdResult] = await this.db.query(getMembershipIdSql, [discountIdentifier]);
+          const newMembershipId = membershipIdResult.length > 0 ? membershipIdResult[0].id : null;
+          if (newMembershipId !== null) {
+              const updateMembershipSql = "UPDATE Users SET membershipId = ? WHERE id = ?";
+              await this.db.query(updateMembershipSql, [newMembershipId, userId]);
+          }
+  
+          // Clear the cart
+          const clearCartItemsSql = "DELETE FROM CartItems WHERE cartId = ?";
+          await this.db.query(clearCartItemsSql, [cartId]);
+  
+          const clearCartSql = "DELETE FROM Carts WHERE id = ?";
+          await this.db.query(clearCartSql, [cartId]);
+  
           return {
-            success: true,
-            message: 'Checkout successful',
-            orderId,
-            orderNumber
+              success: true,
+              message: "Checkout successful",
+              totalPrice: totalWithDiscount
           };
-    
-        } catch (error) {
-          await this.db.query('ROLLBACK');
-          console.error('Checkout Error:', error);
+      } catch (error) {
+          console.error("Checkout Error:", error);
           return {
-            success: false,
-            message: 'Checkout failed',
-            error: error.message
+              success: false,
+              message: "Checkout failed"
           };
-        }
       }
-    }
+  }
+
+}
 
 module.exports = CartService;

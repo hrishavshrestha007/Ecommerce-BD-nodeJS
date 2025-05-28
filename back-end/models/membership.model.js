@@ -19,6 +19,9 @@ module.exports = (sequelize, DataTypes) => {
   
     Membership.associate = models => {
       Membership.hasMany(models.User, { foreignKey: 'membershipId' });
+      Membership.hasMany(models.Order, { foreignKey: 'membershipId' });
+      Membership.hasMany(models.Cart, { foreignKey: 'membershipId' });
+      Membership.hasMany(models.OrderItem, { foreignKey: 'membershipId' });
     };
   
     return Membership;
