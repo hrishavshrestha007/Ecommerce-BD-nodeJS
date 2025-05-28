@@ -12,14 +12,6 @@ module.exports = (sequelize, DataTypes) => {
     total: {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: false
-    },
-    membershipId: { // Add this field explicitly
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: {
-        model: 'Memberships', // Ensure this matches your Membership table name
-        key: 'id'
-      }
     }
   }, {
     timestamps: true,

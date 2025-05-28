@@ -63,4 +63,4 @@ const isAdmin = (req, res, next) => {
     next();
   };
 
-module.exports = { isAuth, isAdmin };// Export the middleware function for use in other parts of the application
+module.exports = { isAuth, isAdmin };// Exporting the middleware function for use in other parts of the application

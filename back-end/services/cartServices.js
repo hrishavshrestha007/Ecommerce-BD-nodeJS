@@ -148,27 +148,15 @@ class CartService {
           const [membershipResult] = await this.db.query(membershipSql, [userId]);
           const membershipId = membershipResult.length > 0 ? membershipResult[0].membershipId : null;
   
-          // Get discount percentage based on membership
-          const discountPercentageSql = "SELECT discountPercent FROM Memberships WHERE id = ?";
-          const [discountPercentageResult] = await this.db.query(discountPercentageSql, [membershipId]);
-          const discountPercentFromMembership = discountPercentageResult.length > 0 ? discountPercentageResult[0].discountPercent : 0;
-  
-          // Determine discount based on total items
-          let discountIdentifier = 0;
-          if (totalOldQuantity < 15) {
-              discountIdentifier = 0;
-          } else if (totalOldQuantity < 30) {
-              discountIdentifier = 15;
-          } else {
-              discountIdentifier = 30;
-          }
-  
-          const discountPercentSql = "SELECT discountPercent FROM Memberships WHERE minItems = ?";
-          const [discountPercentResult] = await this.db.query(discountPercentSql, [discountIdentifier]);
-          const discountPercent = discountPercentResult.length > 0 ? discountPercentResult[0].discountPercent : 0;
-  
-          // Calculate total with discount
-          const totalWithDiscount = totalPrice - (totalPrice * discountPercent / 100);
+          // Get discount percentage based on membershipId
+        const discountPercentageSql = "SELECT discountPercent FROM Memberships WHERE id = ?";
+        const [discountPercentageResult] = await this.db.query(discountPercentageSql, [membershipId]);
+        const discountPercent = discountPercentageResult.length > 0
+            ? parseFloat(discountPercentageResult[0].discountPercent)
+            : 0;
+
+        // ✅ CHANGED: Apply discount from the actual membership
+        const totalWithDiscount = totalPrice - (totalPrice * discountPercent / 100);
   
           // Create a new order
           const orderSql = `
@@ -185,20 +173,25 @@ class CartService {
   
           // Insert order items
           const orderItemsSql = `
-              INSERT INTO OrderItems (orderId, productId, quantity, unitPrice, createdAt, updatedAt) 
-              VALUES (?, ?, ?, ?, NOW(), NOW())`;
+              INSERT INTO OrderItems (orderId, productId, quantity, unitPrice, membershipId, createdAt, updatedAt) 
+              VALUES (?, ?, ?, ?, ?, NOW(), NOW())`;
           for (const item of itemsResult) {
               await this.db.query(orderItemsSql, [
                   orderId,
                   item.productId,
                   item.quantity,
-                  item.unitPrice
+                  item.unitPrice,
+                  membershipId
               ]);
           }
   
           // Update user's membership based on total items
-          const getMembershipIdSql = "SELECT id FROM Memberships WHERE minItems = ?";
-          const [membershipIdResult] = await this.db.query(getMembershipIdSql, [discountIdentifier]);
+          const getMembershipIdSql = `
+            SELECT id FROM Memberships 
+            WHERE minItems <= ? 
+            ORDER BY minItems DESC 
+            LIMIT 1`;
+          const [membershipIdResult] = await this.db.query(getMembershipIdSql, [totalOldQuantity]);
           const newMembershipId = membershipIdResult.length > 0 ? membershipIdResult[0].id : null;
           if (newMembershipId !== null) {
               const updateMembershipSql = "UPDATE Users SET membershipId = ? WHERE id = ?";

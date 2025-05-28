@@ -7,6 +7,14 @@ module.exports = (sequelize, DataTypes) => {
     unitPrice: {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: false
+    },
+    membershipId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: 'Memberships',
+        key: 'id'
+      }
     }
   }, {
     timestamps: true,
