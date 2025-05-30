@@ -4,6 +4,9 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 const db = require('./models');
+const jsend = require('jsend');
+const swaggerUi = require('swagger-ui-express');
+const swaggerDocument = require('./swagger-output.json');
 
 var indexRouter = require('./routes/index');
 var usersRoutes = require('./routes/usersRoutes');
@@ -29,6 +32,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Initialize database connection
 app.use('/', indexRouter);
 app.use('/users', usersRoutes);
 app.use('/api', initRoutes);
@@ -40,6 +44,9 @@ app.use('/brands', brandRoutes);
 app.use('/search', searchRoutes);
 app.use('/cart', cartRoutes);
 app.use('/orders', orderRoutes);
+
+// Swagger setup
+app.use('/doc', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 // error handler
 app.use(function (err, req, res, next) {
