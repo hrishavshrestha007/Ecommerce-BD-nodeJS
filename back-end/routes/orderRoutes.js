@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const orderService = require('../services/orderServices');
 const { isAuth, isAdmin } = require('../middleware/auth');
-const cartService = require('../services/cartServices');
 
 // Get all orders for the authenticated user
 router.get('/', isAuth, async (req, res, next) => {
@@ -39,17 +38,16 @@ router.get('/:orderNumber', isAuth, async (req, res, next) => {
 
 
 // Update order status (admin only)
-router.patch('/:orderNumber/status', isAuth, isAdmin, async (req, res) => {
-    try {
-      const order = await orderService.updateOrderStatus(
-        req.params.orderNumber,
-        req.body.status,
-        req.user.id
-      );
-      res.json(order);
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
-  });
+router.put('/:orderNumber/status', isAuth, isAdmin, async (req, res) => {
+  try {
+    const order = await orderService.updateOrderStatus(
+      req.params.orderNumber,
+      req.body.status
+    );
+    res.json(order);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 
 module.exports = router;

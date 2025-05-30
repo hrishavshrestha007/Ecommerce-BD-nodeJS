@@ -1,6 +1,7 @@
 // Middleware function to determine if the API endpoint request is from an authenticated user
 const jwt = require('jsonwebtoken'); // Import token library
 const tokenStorage = require('../utils/tokenStorage');
+const { User, Role } = require('../models'); // Import directly from models instead of db
 
 // Middleware function to check if the user is authenticated
 function isAuth(req, res, next) {
@@ -49,18 +50,33 @@ function isAuth(req, res, next) {
     });
 }
 
+async function isAdmin(req, res, next) {
+    try {
+        if (!req.user) {
+            return res.status(403).json({ error: 'Forbidden: No user ID provided' });
+        }
 
-const isAdmin = (req, res, next) => {
-    // Check for either 'role === 'admin'' or 'isAdmin === true'
-    // depending on your user model
-    if (req.user.role !== 'admin' && req.user.isAdmin !== true) {
-      return res.status(403).json({
-        status: 'error',
-        statuscode: 403,
-        data: { message: 'Admin access required' }
-      });
+        const user = await User.findByPk(req.user, {
+            include: {
+                model: Role,
+                required: true
+            }
+        });
+
+        if (!user) {
+            return res.status(403).json({ error: 'Forbidden: User not found' });
+        }
+
+        // Check the role name (case-sensitive)
+        if (user.Role.name.toLowerCase() !== 'admin') {
+            return res.status(403).json({ error: 'Forbidden: User is not an admin' });
+        }
+
+        next();
+    } catch (err) {
+        console.error('Admin check error:', err);
+        return res.status(500).json({ error: 'Internal Server Error' });
     }
-    next();
-  };
+}
 
 module.exports = { isAuth, isAdmin };// Exporting the middleware function for use in other parts of the application

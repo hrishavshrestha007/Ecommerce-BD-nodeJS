@@ -1,5 +1,4 @@
 const { Order, OrderItem, Product, User } = require('../models');
-const { generateOrderNumber } = require('../utils/orderUtils');
 //const { NotFoundError, ForbiddenError } = require('../errors');
 
 class OrderService {
@@ -60,21 +59,38 @@ class OrderService {
 
 
   // Update order status (admin only)
-  async updateOrderStatus(orderNumber, newStatus, userId) {
-    // First check if order exists
-    const order = await Order.findOne({ where: { orderNumber } });
-    if (!order) throw new Error('Order not found');
-  
-    // Verify user is admin (this should be redundant if middleware works)
-    const user = await User.findByPk(userId);
-    if (user.role !== 'admin' && user.isAdmin !== true) {
-      throw new Error('Admin access required');
+  async updateOrderStatus(orderNumber, newStatus) {
+    const validStatuses = ['In Progress', 'Ordered', 'Completed'];
+    if (!validStatuses.includes(newStatus)) {
+      throw new Error('Invalid status');
     }
   
-    // Update status
-    await order.update({ status: newStatus });
-    return order;
-  } 
+    try {
+      const [updatedCount] = await Order.update(
+        { status: newStatus },
+        { where: { orderNumber } }
+      );
+  
+      if (updatedCount === 0) {
+        throw new Error('Order not found');
+      }
+  
+      return await Order.findOne({
+        where: { orderNumber },
+        include: [
+          {
+            association: 'OrderItems',
+            include: [{ model: Product, as: 'Product' }]
+          },
+          { association: 'Membership' }
+        ]
+      });
+    } catch (error) {
+      console.error('Error updating order status:', error);
+      throw error;
+    }
+  }
+
 }
 
 module.exports = new OrderService();
