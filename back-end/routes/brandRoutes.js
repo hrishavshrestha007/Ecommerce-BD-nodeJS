@@ -76,7 +76,7 @@ router.post('/', async (req, res) => {
 
     try {
         const newBrand = await brandService.createBrand({ name });
-        res.status(200).json({
+        res.status(201).json({
             status: 'success',
             statuscode: 201,
             data: newBrand

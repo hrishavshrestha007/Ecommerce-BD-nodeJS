@@ -8,24 +8,24 @@ const productService = new ProductService(db);
 const ValidationUtils = require('../utils/inputValidation');
 
 router.get('/', async (req, res) => {
+    const { name } = req.query;
+
+    console.log('Query parameters:', req.query); // Log query parameters
+
     try {
-        console.log('Attempting to fetch products...'); // Debug log
-        const result = await productService.getAllProducts();
-        console.log('Service response:', result); // Inspect raw response
+        const filter = name ? { name: name } : {};
+        console.log('Filter applied:', filter); // Log filter
 
-        if (!result) {
-            throw new Error('Service returned undefined');
-        }
+        const products = await productService.getAllProducts(filter);
+        console.log('Products retrieved:', products); // Log retrieved products
 
-        // Standardize response format
-        res.json({
+        res.status(200).json({
             status: 'success',
             statuscode: 200,
-            data: result.data || result // Handle both formats
+            data: products
         });
-
     } catch (error) {
-        console.error('Product route error:', error);
+        console.error('Error in GET /products:', error); // Log error
         res.status(500).json({
             status: 'error',
             statuscode: 500,
