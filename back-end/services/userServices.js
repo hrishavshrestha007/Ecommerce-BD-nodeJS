@@ -10,6 +10,25 @@ class UserService {
         return this.users.create(data) // Assuming data is an object with user details
     }
 
+    async getAllUsers() {
+        try {
+            const users = await this.users.findAll({
+                attributes: ['id', 'username', 'firstname', 'lastname', 'email', 'address', 'phone', 'roleId', 'membershipId', 'createdAt'],
+                order: [['createdAt', 'DESC']]
+            });
+    
+            return {
+                success: true,
+                data: users
+            };
+        } catch (error) {
+            console.error('UserService Error:', error);
+            return {
+                success: false,
+                message: 'Failed to fetch users'
+            };
+        }
+    }
 
     async getUser(username, password, isEmail) {
         let user = null;
