@@ -7,6 +7,7 @@ const db = require('./models');
 const jsend = require('jsend');
 const swaggerUi = require('swagger-ui-express');
 const swaggerDocument = require('./swagger-output.json');
+const cors = require('cors');
 
 var indexRouter = require('./routes/index');
 var usersRoutes = require('./routes/usersRoutes');
@@ -19,6 +20,7 @@ const brandRoutes = require('./routes/brandRoutes');
 const searchRoutes = require('./routes/searchRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const orderRoutes = require('./routes/orderRoutes');
+const roleRoutes = require('./routes/roleRoutes');
 
 var app = express();
 
@@ -32,6 +34,13 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
+/// Enable CORS for all origins or specific origin
+app.use(cors({
+  origin: 'http://localhost:3001', // Replace with your frontend's origin
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
 // Initialize database connection
 app.use('/', indexRouter);
 app.use('/users', usersRoutes);
@@ -44,6 +53,7 @@ app.use('/brands', brandRoutes);
 app.use('/search', searchRoutes);
 app.use('/cart', cartRoutes);
 app.use('/orders', orderRoutes);
+app.use('/roles', roleRoutes);
 
 // Swagger setup
 app.use('/doc', swaggerUi.serve, swaggerUi.setup(swaggerDocument));

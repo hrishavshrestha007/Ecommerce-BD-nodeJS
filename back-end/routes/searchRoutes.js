@@ -6,7 +6,7 @@ const db = require('../config/db');
 const SearchService = require('../services/searchServices');
 const searchService = new SearchService(db);
 
-router.get('/', async (req, res) => {
+router.post('/', async (req, res) => {
     try {
         const { type, query } = req.query;
 
