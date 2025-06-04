@@ -6,15 +6,15 @@ const db = require('../config/db');
 const SearchService = require('../services/searchServices');
 const searchService = new SearchService(db);
 
-router.post('/', async (req, res) => {
+router.get('/', async (req, res) => {
     try {
-        const { type, query } = req.query;
+        const { query } = req.query;
 
-        if (!type || !query) {
-            return res.status(400).json({ error: 'Missing type or query parameter' });
+        if (!query) {
+            return res.status(400).json({ error: 'Missing query parameter' });
         }
 
-        await searchService.search(type, query, res);
+        await searchService.search(query, res);
     } catch (error) {
         console.error('Search route error:', error);
         res.status(500).json({
