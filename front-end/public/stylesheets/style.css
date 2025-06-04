@@ -6,3 +6,17 @@ body {
 a {
   color: #00B7FF;
 }
+nav {
+  position: fixed;
+  top: 0; 
+  width: 100%; 
+  z-index: 1000; 
+  background-color: #f8f9fa; 
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); 
+}
+body {
+  padding-top: 60px; 
+}
+.btn-spacing {
+  margin-right: 10px; /* Adds space to the right of each button */
+}

@@ -1,37 +1,65 @@
 async function handleLogin(event) {
     event.preventDefault();
-    
-    const username = document.getElementById('typeUsernameX').value;
-    const password = document.getElementById('typePasswordX').value;
+
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+
+    // Construct login data
+    const loginData = {
+        username: username,
+        password: password
+    };
 
     try {
         const response = await fetch('http://localhost:3000/auth/login', {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
+                'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ username, password }),
+            body: JSON.stringify(loginData)
         });
-    
-        const contentType = response.headers.get('content-type');
-        const data = contentType?.includes('application/json') 
-            ? await response.json() 
-            : await response.text();
-    
-        if (response.ok && data.result === "success") {
-            // Correctly access the redirectUrl from the nested data object
-            window.location.href = data.data.redirectUrl;
+
+        const result = await response.json();
+
+        if (result.result === 'success') {
+            // Store authentication data
+            sessionStorage.setItem('authToken', result.token);
+            sessionStorage.setItem('firstName', result.firstName);
+            
+            // Update navbar immediately
+            updateNavbarWithFirstName(result.firstName);
+            
+            // Redirect to products page
+            window.location.href = '/products';
         } else {
-            alert(data.error || 'Login failed');
+            // Show error message from server or default message
+            alert(result.message || result.data?.result || 'Login failed');
         }
     } catch (error) {
-        console.error('Error during login:', error);
-        alert('An error occurred during login.');
+        console.error('Login error:', error);
+        alert('Login failed. Please try again.');
     }
-    
-
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('login').addEventListener('submit', handleLogin);
+// Function to update the navbar with the first name
+function updateNavbarWithFirstName(firstName) {
+    const navbarElement = document.getElementById('navbarUser');
+    if (navbarElement) {
+        navbarElement.textContent = `Welcome, ${firstName}`;
+        // You could also add a logout button here if needed
+    }
+}
+
+// Add event listener properly
+document.addEventListener('DOMContentLoaded', function() {
+    const loginButton = document.getElementById('loginButton');
+    if (loginButton) {
+        loginButton.addEventListener('click', handleLogin);
+    }
+    
+    // Check if user is already logged in when page loads
+    const storedFirstName = sessionStorage.getItem('firstName');
+    if (storedFirstName) {
+        updateNavbarWithFirstName(storedFirstName);
+    }
 });

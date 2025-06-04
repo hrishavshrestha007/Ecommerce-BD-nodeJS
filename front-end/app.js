@@ -7,12 +7,14 @@ var logger = require('morgan');
 
 var indexRouter = require('./routes/index');
 var loginRoutes = require('./routes/login');
+const logoutRouter = require('./routes/logout');
 const productsRouter = require('./routes/products');
 const brandsRouter = require('./routes/brands');
 const categoriesRouter = require('./routes/categories');
 const rolesRouter = require('./routes/roles');
 const usersRouter = require('./routes/users');
 const ordersRouter = require('./routes/orders');
+
 
 var app = express();
 
@@ -31,6 +33,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', indexRouter);
 app.use('/login', loginRoutes);
+app.use('/logout', logoutRouter);
 app.use('/products', productsRouter);
 app.use('/brands', brandsRouter);
 app.use('/categories', categoriesRouter);
