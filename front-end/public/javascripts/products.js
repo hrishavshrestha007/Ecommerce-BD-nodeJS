@@ -48,8 +48,8 @@ function displayProducts(products) {
             </td>
         `;
         tableBody.appendChild(row);
-        
- });
+
+    });
 }
 
 // ✅ 3. Handle delete button click
@@ -88,6 +88,7 @@ function updateTableRow(productId) {
         if (isDeletedCell) {
             isDeletedCell.textContent = 'Yes'; // Update the isDeleted column
         }
+
     }
 }
 

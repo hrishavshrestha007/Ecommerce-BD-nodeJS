@@ -116,7 +116,7 @@ table {
     <div class="search-section">
       <div class="top-bar">
         <!-- Product Name Search -->
-        <input type="text" class="form-control" placeholder="Product name" style="max-width: 200px;">
+        <input type="text" class="form-control" placeholder="Product name" style="max-width: 200px;" id="searchForm">
 
         <!-- Category Dropdown -->
         <select class="form-select" style="max-width: 200px;">
@@ -136,8 +136,8 @@ table {
         </select>
 
         <!-- Search and Clear Buttons -->
-        <button class="btn btn-info text-white">🔍 Search</button>
-        <button class="btn btn-warning text-white">🧹 Clear</button>
+        <button class="btn btn-info text-white" id="searchButton">🔍 Search</button>
+        <button class="btn btn-warning text-white" id="clearButton">🧹 Clear</button>
 
         <!-- Add Button -->
         <button class="btn btn-primary add-btn">+ Add Product</button>
@@ -173,5 +173,7 @@ table {
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js" integrity="sha384-j1CDi7MgGQ12Z7Qab0qlWQ/Qqz24Gc6BM0thvEMVjHnfYGF0rmFCozFSxQBxwHKO" crossorigin="anonymous"></script>
   <script src="/javascripts/products.js"></script>
+  <script src="/javascripts/search.js"></script>
+  <script src="/javascripts/clear.js"></script>
 </body>
 </html>

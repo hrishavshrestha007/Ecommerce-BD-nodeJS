@@ -14,6 +14,8 @@ const categoriesRouter = require('./routes/categories');
 const rolesRouter = require('./routes/roles');
 const usersRouter = require('./routes/users');
 const ordersRouter = require('./routes/orders');
+const searchRouter = require('./routes/search');
+const clearRouter = require('./routes/clear');
 
 
 var app = express();
@@ -40,16 +42,18 @@ app.use('/categories', categoriesRouter);
 app.use('/roles', rolesRouter);
 app.use('/users', usersRouter);
 app.use('/orders', ordersRouter);
+app.use('/search', searchRouter);
+app.use('/clear', clearRouter);
 
 // catch 404 and forward to error handler
-app.use(function(req, res, next) {
+app.use(function (req, res, next) {
   console.error(`404 error encountered for URL: ${req.url}`);
   next(createError(404));
 });
 
 
 // error handler
-app.use(function(err, req, res, next) {
+app.use(function (err, req, res, next) {
   // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
