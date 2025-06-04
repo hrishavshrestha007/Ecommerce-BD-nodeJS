@@ -160,21 +160,23 @@ class ProductService {
         }
     }
 
-    async deleteProduct(id) {
+    async softDeleteProduct(id) {
         try {
-            const product = await this.Product.findByPk(id);
-            if (!product) {
+            const [updatedRows] = await this.Product.update(
+                { isDeleted: true }, // Fields to update
+                { where: { id } }    // Condition to match the product
+            );
+    
+            if (updatedRows === 0) {
                 return { success: false, message: 'Product not found' };
             }
-
-            product.isDeleted = true; // Soft delete
-            await product.save();
-
+    
             return { success: true, message: 'Product deleted successfully' };
         } catch (error) {
-            throw new Error('Error deleting product: ' + error.message);
+            console.error('Error deleting product:', error);
+            return { success: false, message: 'Error deleting product' };
         }
     }
-}
+};
 
 module.exports = ProductService;

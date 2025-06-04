@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../models');
+const isAdmin = require('../middleware/auth.js');
 
 const ProductService = require('../services/productServices');
 const productService = new ProductService(db);
@@ -151,7 +152,7 @@ router.delete('/:id', async (req, res) => {
     }
 
     try {
-        const result = await productService.deleteProduct(productId);
+        const result = await productService.softDeleteProduct(productId);
         if (!result.success) {
             return res.status(404).json({
                 status: 'error',
