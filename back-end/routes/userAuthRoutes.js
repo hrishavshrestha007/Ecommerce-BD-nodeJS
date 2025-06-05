@@ -114,4 +114,36 @@ router.post('/login', async (req, res) => {
     }
 });
 
+router.post('/logout', async (req, res) => {
+    const token = req.headers['authorization']?.split(' ')[1]; // Extract token from Authorization header
+    console.log('Token received for logout:', token);
+
+    if (!token) {
+        return res.status(400).json({ error: 'No token provided.' });
+    }
+
+    try {
+        // Verify the token
+        jwt.verify(token, process.env.TOKEN_SECRET);
+        console.log('Token verified successfully.');
+
+        // Check if the token exists in tokenStorage
+        const exists = tokenStorage.has(token);
+        console.log('Token exists in storage:', exists);
+
+        if (!exists) {
+            return res.status(404).json({ error: 'Token not found.' });
+        }
+
+        // Remove the token from active tokens set
+        tokenStorage.remove(token);
+        console.log('Token removed successfully.');
+
+        return res.status(200).json({ message: 'Logout successful.' });
+    } catch (error) {
+        console.error('Error during logout:', error);
+        return res.status(500).json({ error: 'An error occurred during logout.' });
+    }
+});
+
 module.exports = router;

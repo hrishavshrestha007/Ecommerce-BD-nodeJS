@@ -14,7 +14,8 @@ module.exports = (sequelize, DataTypes) => {
     },
     imgUrl: {
       type: DataTypes.STRING,
-      allowNull: false
+      allowNull: true,
+      default: 'default_image_url.png'
     },
     quantity: {
       type: DataTypes.INTEGER,
@@ -28,7 +29,14 @@ module.exports = (sequelize, DataTypes) => {
   }, {
     timestamps: true,
     createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
+    updatedAt: 'updatedAt',
+    hooks: {
+      beforeCreate: (product) => {
+        if (!product.imgUrl) {
+          product.imgUrl = 'default_image_url.png';
+        }
+      }
+    }
   });
 
   Product.associate = models => {

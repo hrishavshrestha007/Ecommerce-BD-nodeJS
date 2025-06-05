@@ -68,7 +68,13 @@ router.post('/', async (req, res) => {
     const productData = req.body;
 
     // Validate required fields
-    if (!productData.name || !productData.description || !productData.unitPrice || !productData.categoryId || !productData.brandId) {
+    if (!productData.name ||
+        !productData.description ||
+        !productData.unitPrice ||
+        !productData.categoryId ||
+        !productData.brandId ||
+        !productData.quantity ||
+        !productData.imgUrl) {
         return res.status(400).json({
             status: 'error',
             statuscode: 400,

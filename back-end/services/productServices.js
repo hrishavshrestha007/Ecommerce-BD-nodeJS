@@ -9,7 +9,6 @@ class ProductService {
     async getAllProducts() {
         try {
             const products = await this.Product.findAll({
-                where: { isDeleted: false },
                 include: ['Category', 'Brand']
             });
 
@@ -104,6 +103,24 @@ class ProductService {
 
     async createProduct(productData) {
         try {
+            // Validate or transform brandId
+            if (typeof productData.brandId === 'string') {
+                const brand = await this.Brand.findOne({ where: { name: productData.brandId } });
+                if (!brand) {
+                    throw new Error(`Brand not found: ${productData.brandId}`);
+                }
+                productData.brandId = brand.id; // Map brand name to its ID
+            }
+    
+            // Validate or transform categoryId
+            if (typeof productData.categoryId === 'string') {
+                const category = await this.Category.findOne({ where: { name: productData.categoryId } });
+                if (!category) {
+                    throw new Error(`Category not found: ${productData.categoryId}`);
+                }
+                productData.categoryId = category.id; // Map category name to its ID
+            }
+    
             return await this.Product.create(productData);
         } catch (error) {
             throw new Error('Error creating product: ' + error.message);
@@ -133,7 +150,6 @@ class ProductService {
                     { model: this.Category, attributes: ['name'] }
                 ]
             });
-            console.log('Updated product:', updatedData);
             return {
                 success: true,
                 data: {
@@ -146,7 +162,7 @@ class ProductService {
                         date_added: updatedData.createdAt,
                         imgurl: updatedData.imgurl,
                         quantity: updatedData.quantity,
-                        isdeleted: 0,
+                        isdeleted: updatedData.isDeleted,
                         createdAt: updatedData.createdAt,
                         brandId: updatedData.brandId,
                         categoryId: updatedData.categoryId,
