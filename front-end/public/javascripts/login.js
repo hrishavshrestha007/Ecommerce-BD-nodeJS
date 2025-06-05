@@ -17,14 +17,18 @@ async function handleLogin(event) {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify(loginData)
+            
         });
+        console.log('Response status:', response); 
 
         const result = await response.json();
+        console.log('Login response:', result); 
 
         if (result.result === 'success') {
             // Store authentication data
             sessionStorage.setItem('authToken', result.token);
             sessionStorage.setItem('firstName', result.firstName);
+            console.log('Login successful:', result.token, result.firstName);
             
             // Update navbar immediately
             updateNavbarWithFirstName(result.firstName);
@@ -46,7 +50,6 @@ function updateNavbarWithFirstName(firstName) {
     const navbarElement = document.getElementById('navbarUser');
     if (navbarElement) {
         navbarElement.textContent = `Welcome, ${firstName}`;
-        // You could also add a logout button here if needed
     }
 }
 

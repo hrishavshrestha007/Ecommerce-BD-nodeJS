@@ -2,11 +2,20 @@
 async function handleLogout(event) {
     event.preventDefault();
 
+    // Retrieve the token from local storage (or session storage/cookies)
+    const token = localStorage.getItem('token'); // Adjust storage method if needed
+
+    if (!token) {
+        alert('No token found. Please log in again.');
+        return;
+    }
+
     try {
-        const response = await fetch('http://localhost:3000/users/logout', {
+        const response = await fetch('http://localhost:3000/auth/logout', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`, // Include the token in the Authorization header
             },
         });
 
@@ -19,6 +28,8 @@ async function handleLogout(event) {
                 : await response.text();
 
             if (response.ok && data.result === "success") {
+                // Clear the token from local storage
+                localStorage.removeItem('authToken');
                 window.location.href = '/login';
             } else {
                 alert(data.error || 'Logout failed');
