@@ -115,7 +115,10 @@ router.post('/login', async (req, res) => {
 });
 
 router.post('/logout', async (req, res) => {
-    const token = req.headers['authorization']?.split(' ')[1]; // Extract token from Authorization header
+    console.log('Logout request received: ', req.headers.authorization);
+    console.log('Autho: ', req.headers['authorization']);
+
+    const token = req.headers.authorization?.split(' ')[1]; // Extract token from Authorization header
     console.log('Token received for logout:', token);
 
     if (!token) {
@@ -139,7 +142,10 @@ router.post('/logout', async (req, res) => {
         tokenStorage.remove(token);
         console.log('Token removed successfully.');
 
-        return res.status(200).json({ message: 'Logout successful.' });
+        return res.status(200).json({
+            result: "Logout Successful.",
+            statuscode: 200
+        });
     } catch (error) {
         console.error('Error during logout:', error);
         return res.status(500).json({ error: 'An error occurred during logout.' });

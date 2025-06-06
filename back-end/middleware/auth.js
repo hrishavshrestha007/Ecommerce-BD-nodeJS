@@ -51,24 +51,43 @@ function isAuth(req, res, next) {
 }
 
 async function isAdmin(req, res, next) {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ error: 'Unauthorized: No token provided' });
+    }
+
+    const token = authHeader.split(' ')[1]; // Extract the token
+
+    const exists = tokenStorage.has(token);
+    if (!exists) {
+        return res.status(404).json({ error: 'Token not found.' });
+    }
+
     try {
-        if (!req.user) {
+        // Verify the token (assuming you have a verifyToken function or similar logic)
+        const decoded = jwt.verify(token, process.env.TOKEN_SECRET); // Replace with your secret key
+
+        // Attach the user ID from the token payload to the request object
+        req.user = decoded.sub;
+
+        const userId = req.user;
+        if (!userId) {
             return res.status(403).json({ error: 'Forbidden: No user ID provided' });
         }
 
-        const user = await User.findByPk(req.user, {
+        const userRecord = await User.findByPk(userId, {
             include: {
                 model: Role,
                 required: true
             }
         });
 
-        if (!user) {
+        if (!userRecord) {
             return res.status(403).json({ error: 'Forbidden: User not found' });
         }
 
         // Check the role name (case-sensitive)
-        if (user.Role.name.toLowerCase() !== 'admin') {
+        if (userRecord.Role.name.toLowerCase() !== 'admin') {
             return res.status(403).json({ error: 'Forbidden: User is not an admin' });
         }
 

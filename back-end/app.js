@@ -41,6 +41,7 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
+
 // Initialize database connection
 app.use('/', indexRouter);
 app.use('/users', usersRoutes);

@@ -38,7 +38,7 @@ router.get('/:orderNumber', isAuth, async (req, res, next) => {
 
 
 // Update order status (admin only)
-router.put('/:orderNumber/status', isAuth, isAdmin, async (req, res) => {
+router.put('/:orderNumber/status', isAdmin, async (req, res) => {
   try {
     const order = await orderService.updateOrderStatus(
       req.params.orderNumber,

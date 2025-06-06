@@ -1,8 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../models');
-const isAdmin = require('../middleware/auth.js');
-
+const { isAuth, isAdmin } = require('../middleware/auth.js');
 const ProductService = require('../services/productServices');
 const productService = new ProductService(db);
 
@@ -64,7 +63,7 @@ router.get('/:id', async (req, res) => {
     });
 });
 
-router.post('/', async (req, res) => {
+router.post('/', isAdmin, async (req, res) => {
     const productData = req.body;
 
     // Validate required fields
@@ -108,13 +107,15 @@ router.post('/', async (req, res) => {
     }
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', isAdmin, async (req, res) => {
+    console.log('Received PUT request to update product');
     const productId = req.params.id;
     if (!ValidationUtils.isNumeric(productId)) {
         return res.status(400).json({ error: 'Invalid product ID. It must be numeric.' });
     }
 
     const productData = req.body;
+    console.log('Product data received for update:', productData);
 
     // Validate required fields
     if (!productData.name ||
@@ -160,7 +161,7 @@ router.put('/:id', async (req, res) => {
     }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', isAdmin, async (req, res) => {
     const productId = req.params.id;
     if (!ValidationUtils.isNumeric(productId)) {
         return res.status(400).json({ error: 'Invalid product ID. It must be numeric.' });
@@ -176,14 +177,14 @@ router.delete('/:id', async (req, res) => {
             });
         }
 
-        res.json({
+        return res.json({
             status: 'success',
             statuscode: 200,
             data: { message: 'Product deleted successfully' }
         });
     } catch (error) {
         console.error('Error deleting product:', error);
-        res.status(500).json({
+        return res.status(500).json({
             status: 'error',
             statuscode: 500,
             data: { error: error.message }
