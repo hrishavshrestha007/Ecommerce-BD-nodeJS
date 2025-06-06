@@ -1,11 +1,10 @@
 async function fetchOrders() {
     try {
-        // Retrieve token from localStorage
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('authToken');
         if (!token) {
-            // Redirect to login page if token is missing
+            alert('No token found. Please log in again.');
             window.location.href = '/login';
-            throw new Error('Authentication token is missing');
+            return;
         }
 
         const response = await fetch('http://localhost:3000/orders', {
@@ -21,10 +20,7 @@ async function fetchOrders() {
         }
 
         const responseData = await response.json();
-        console.log('Orders Response:', responseData);
-
-        const orders = responseData.data || [];
-        displayOrders(orders);
+        displayOrders(responseData);
     } catch (error) {
         console.error('Error fetching orders:', error);
 

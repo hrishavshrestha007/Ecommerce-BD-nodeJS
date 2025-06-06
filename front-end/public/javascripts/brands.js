@@ -47,6 +47,13 @@ function displayBrands(brands) {
 }
 
 async function updateBrand() {
+    const token = sessionStorage.getItem('authToken');
+    if (!token) {
+        alert('No token found. Please log in again.');
+        window.location.href = '/login';
+        return;
+    }
+
     const brandId = document.getElementById('editBrandId').value;
     const brandName = document.getElementById('editBrandName').value.trim();
 
@@ -62,7 +69,10 @@ async function updateBrand() {
     try {
         const response = await fetch(`http://localhost:3000/brands/${brandId}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
             body: JSON.stringify(updatedBrand)
         });
 
@@ -106,13 +116,20 @@ async function editBrand(brandId) {
 }
 
 function deleteBrand() {
-    console.log('deleteBrand function called');
+    const token = sessionStorage.getItem('authToken');
+    if (!token) {
+        alert('No token found. Please log in again.');
+        window.location.href = '/login';
+        return;
+    }
+
     const productId = prompt('Enter the ID of the brand to delete:');
     if (!productId) return;
 
     fetch(`http://localhost:3000/brands/${productId}`, {
         method: 'DELETE',
         headers: {
+            'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({ isDeleted: true })

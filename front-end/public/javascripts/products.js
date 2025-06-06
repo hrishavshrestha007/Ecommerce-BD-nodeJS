@@ -54,15 +54,22 @@ function displayProducts(products) {
 
 // ✅ 3. Handle delete button click
 function deleteButton() {
+    const token = sessionStorage.getItem('authToken');
+    if (!token) {
+        alert('No token found. Please log in again.');
+        window.location.href = '/login';
+        return;
+    }
+
     const productId = prompt('Enter the ID of the product to delete:');
     if (!productId) return;
 
     fetch(`http://localhost:3000/products/${productId}`, {
         method: 'DELETE',
         headers: {
+            'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ isDeleted: true })
+        }
     })
         .then(response => {
             if (!response.ok) {
@@ -118,16 +125,24 @@ async function updateProduct() {
         quantity: parseInt(document.getElementById('editProductQuantity').value, 10),
         brandId: document.getElementById('editProductBrand').value,
         categoryId: document.getElementById('editProductCategory').value,
-        isDeleted: document.getElementById('editProductIsDeleted').checked   
+        isDeleted: document.getElementById('editProductIsDeleted').checked
     };
 
     console.log('Payload being sent:', JSON.stringify(updatedData));
 
 
     try {
+        const token = sessionStorage.getItem('authToken');
+        if (!token) {
+            alert('No token found. Please log in again.');
+            window.location.href = '/login';
+            return;
+        }
+
         const response = await fetch(`http://localhost:3000/products/${productId}`, {
             method: 'PUT',
             headers: {
+                'Autherization': `Bearer ${token}`,
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify(updatedData)
@@ -136,7 +151,7 @@ async function updateProduct() {
         console.log('Response Status:', response.status);
 
         if (!response.ok) {
-            const errorDetails =await response.text(); // Log raw response
+            const errorDetails = await response.text(); // Log raw response
             console.error('Server response:', errorDetails);
             throw new Error('Failed to update product');
         }

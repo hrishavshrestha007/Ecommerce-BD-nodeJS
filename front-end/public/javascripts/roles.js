@@ -1,6 +1,20 @@
 async function fetchRoles() {
     try {
-        const response = await fetch('http://localhost:3000/roles'); // Replace with your API URL
+        const token = sessionStorage.getItem('authToken');
+        if (!token) {
+            alert('No token found. Please log in again.');
+            window.location.href = '/login';
+            return;
+        }
+
+        const response = await fetch(`http://localhost:3000/roles`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
         const responseData = await response.json();
         console.log('Response Data:', responseData); // Inspect the structure of the API response
 
@@ -47,6 +61,13 @@ function displayRoles(roles) {
 }
 
 async function updateRole() {
+    const token = sessionStorage.getItem('authToken');
+    if (!token) {
+        alert('No token found. Please log in again.');
+        window.location.href = '/login';
+        return;
+    }
+
     const roleId = document.getElementById('editRoleId').value;
     const roleName = document.getElementById('editRoleName').value.trim();
 
@@ -62,7 +83,10 @@ async function updateRole() {
     try {
         const response = await fetch(`http://localhost:3000/roles/${roleId}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
             body: JSON.stringify(updatedRole)
         });
 
@@ -92,9 +116,7 @@ async function editRole(roleId) {
     try {
         const response = await fetch(`http://localhost:3000/roles/${roleId}`);
         const data = await response.json();
-        const role = data.data.data || {}; 
-        console.log('Role to edit:', role);
-        console.log('Role ID:', role.id);
+        const role = data.data.data || {};
 
         document.getElementById('editRoleId').value = role.id;
         document.getElementById('editRoleName').value = role.name || '';
@@ -108,13 +130,20 @@ async function editRole(roleId) {
 }
 
 function deleteRole() {
-    console.log('deleteRole function called');
+    const token = sessionStorage.getItem('authToken');
+    if (!token) {
+        alert('No token found. Please log in again.');
+        window.location.href = '/login';
+        return;
+    }
+    
     const roleId = prompt('Enter the ID of the role to delete:');
     if (!roleId) return;
 
     fetch(`http://localhost:3000/roles/${roleId}`, {
         method: 'DELETE',
         headers: {
+            'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({ isDeleted: true })

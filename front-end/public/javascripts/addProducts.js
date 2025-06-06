@@ -14,9 +14,17 @@ async function addProduct() {
     console.log('Product Data:', productData);
 
     try {
+        const token = sessionStorage.getItem('authToken');
+        if (!token) {
+            alert('No token found. Please log in again.');
+            window.location.href = '/login';
+            return;
+        }
+
         const response = await fetch('http://localhost:3000/products', {
             method: 'POST',
             headers: {
+                'Authorization': `Bearer ${token}`,
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify(productData)

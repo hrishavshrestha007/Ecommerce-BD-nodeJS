@@ -47,6 +47,13 @@ function displayCategories(categories) {
 }
 
 async function updateCategory() {
+    const token = sessionStorage.getItem('authToken');
+    if (!token) {
+        alert('No token found. Please log in again.');
+        window.location.href = '/login';
+        return;
+    }
+
     const categoryId = document.getElementById('editCategoryId').value;
     const categoryName = document.getElementById('editCategoryName').value.trim();
 
@@ -62,7 +69,9 @@ async function updateCategory() {
     try {
         const response = await fetch(`http://localhost:3000/categories/${categoryId}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json' },
             body: JSON.stringify(updatedCategory)
         });
 
@@ -93,8 +102,6 @@ async function editCategory(categoryId) {
         const response = await fetch(`http://localhost:3000/categories/${categoryId}`);
         const data = await response.json();
         const category = data.data.data || {}; 
-        console.log('Category to edit:', category);
-        console.log('Category ID:', category.id);
 
         document.getElementById('editCategoryId').value = category.id;
         document.getElementById('editCategoryName').value = category.name || '';
@@ -108,13 +115,20 @@ async function editCategory(categoryId) {
 }
 
 function deleteCategory() {
-    console.log('deleteCategory function called');
+    const token = sessionStorage.getItem('authToken');
+    if (!token) {
+        alert('No token found. Please log in again.');
+        window.location.href = '/login';
+        return;
+    }
+
     const categoryId = prompt('Enter the ID of the category to delete:');
     if (!categoryId) return;
 
     fetch(`http://localhost:3000/categories/${categoryId}`, {
         method: 'DELETE',
         headers: {
+            'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({ isDeleted: true })

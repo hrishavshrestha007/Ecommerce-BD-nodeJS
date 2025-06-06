@@ -1,6 +1,20 @@
 async function fetchUsers() {
     try {
-        const response = await fetch('http://localhost:3000/users'); // Replace with your API URL
+        const token = sessionStorage.getItem('authToken');
+        if (!token) {
+            alert('No token found. Please log in again.');
+            window.location.href = '/login';
+            return;
+        }
+
+        const response = await fetch(`http://localhost:3000/users`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
         const responseData = await response.json();
         console.log('Response Data:', responseData); // Inspect the structure of the API response
 
@@ -18,7 +32,7 @@ async function fetchUsers() {
 }
 
 function displayUsers(users) {
-    const roles ={
+    const roles = {
         1: 'Admin',
         2: 'User'
     };
@@ -66,6 +80,13 @@ function displayUsers(users) {
 }
 
 async function updateUser() {
+    const token = sessionStorage.getItem('authToken');
+    if (!token) {
+        alert('No token found. Please log in again.');
+        window.location.href = '/login';
+        return;
+    }
+
     const userId = document.getElementById('editUserId').value;
 
     const updatedUser = {
@@ -85,6 +106,7 @@ async function updateUser() {
         const response = await fetch(`http://localhost:3000/users/${userId}`, {
             method: 'PUT',
             headers: {
+                'Authorization': `Bearer ${token}`,
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify(updatedUser)
@@ -109,8 +131,7 @@ async function editUser(userId) {
     try {
         const response = await fetch(`http://localhost:3000/users/${userId}`);
         const responseData = await response.json();
-        const user = responseData.data || {}; 
-        console.log('User to edit:', user);
+        const user = responseData.data || {};
 
         document.getElementById('editUserId').value = user.id;
         document.getElementById('editUsername').value = user.username || '';
@@ -131,16 +152,22 @@ async function editUser(userId) {
 }
 
 function deleteUser() {
-    console.log('deleteUser function called');
+    const token = sessionStorage.getItem('authToken');
+    if (!token) {
+        alert('No token found. Please log in again.');
+        window.location.href = '/login';
+        return;
+    }
+
     const userId = prompt('Enter the ID of the user to delete:');
     if (!userId) return;
 
     fetch(`http://localhost:3000/users/${userId}`, {
         method: 'DELETE',
         headers: {
+            'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ isDeleted: true })
+        }
     })
         .then(response => {
             if (!response.ok) {

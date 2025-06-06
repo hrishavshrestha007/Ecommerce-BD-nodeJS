@@ -17,22 +17,18 @@ async function handleLogin(event) {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify(loginData)
-            
+
         });
-        console.log('Response status:', response); 
 
         const result = await response.json();
-        console.log('Login response:', result); 
-
         if (result.result === 'success') {
             // Store authentication data
-            sessionStorage.setItem('authToken', result.token);
-            sessionStorage.setItem('firstName', result.firstName);
-            console.log('Login successful:', result.token, result.firstName);
-            
+            sessionStorage.setItem('authToken', result.data.token);
+            sessionStorage.setItem('name', result.data.name);
+
             // Update navbar immediately
-            updateNavbarWithFirstName(result.firstName);
-            
+            updateNavbarWithName(result.data.name);
+
             // Redirect to products page
             window.location.href = '/products';
         } else {
@@ -46,23 +42,32 @@ async function handleLogin(event) {
 }
 
 // Function to update the navbar with the first name
-function updateNavbarWithFirstName(firstName) {
+function updateNavbarWithName(name) {
     const navbarElement = document.getElementById('navbarUser');
     if (navbarElement) {
-        navbarElement.textContent = `Welcome, ${firstName}`;
+        navbarElement.textContent = `Welcome, ${name}`;
     }
 }
 
 // Add event listener properly
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const loginButton = document.getElementById('loginButton');
     if (loginButton) {
         loginButton.addEventListener('click', handleLogin);
     }
-    
+
     // Check if user is already logged in when page loads
-    const storedFirstName = sessionStorage.getItem('firstName');
-    if (storedFirstName) {
-        updateNavbarWithFirstName(storedFirstName);
+    const storedName = sessionStorage.getItem('name');
+    if (storedName) {
+        updateNavbarWithName(storedName);
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const loginMessage = document.getElementById('loginMessage');
+    if (loginMessage) {
+        loginMessage.style.display = 'block';
+    } else {
+        console.error('Element with id "loginMessage" not found.');
     }
 });
