@@ -117,13 +117,20 @@ router.put('/:id', async (req, res) => {
     const productData = req.body;
 
     // Validate required fields
-    if (!productData.name || !productData.description || !productData.unitPrice || !productData.categoryId || !productData.brandId) {
+    if (!productData.name ||
+        !productData.description ||
+        !productData.unitPrice ||
+        !productData.categoryId ||
+        !productData.brandId ||
+        !productData.quantity ||
+        !productData.imgUrl) {
         return res.status(400).json({
             status: 'error',
             statuscode: 400,
             data: { error: 'All fields are required.' }
         });
     }
+
 
     // Validate price
     if (!ValidationUtils.isPositiveNumber(productData.unitPrice)) {
@@ -135,6 +142,8 @@ router.put('/:id', async (req, res) => {
     }
 
     try {
+        console.log('Updating product with ID:', productId);
+    console.log('Product data:', productData);
         const result = await productService.updateProduct(productId, productData);
         res.json({
             status: 'success',
