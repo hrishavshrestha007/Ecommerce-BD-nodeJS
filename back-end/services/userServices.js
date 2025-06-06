@@ -54,6 +54,39 @@ class UserService {
 
         return user ? user.toJSON() : null;
     }
+
+    async updateUser(userId, data) {
+        try {
+            const user = await this.users.findByPk(userId);
+            if (!user) {
+                throw new Error('User not found');
+            }
+    
+            // Update user details
+            await user.update(data);
+            return { success: true, data: user };
+        } catch (error) {
+            console.error('Error updating user:', error);
+            return { success: false, message: error.message };
+        }
+    }
+
+    async getUserById(userId) {
+        try {
+            const user = await this.users.findByPk(userId, {
+                attributes: ['id', 'username', 'firstname', 'lastname', 'email', 'address', 'phone', 'roleId', 'membershipId']
+            });
+            if (!user) {
+                throw new Error('User not found');
+            }
+            return { success: true, data: user };
+        } catch (error) {
+            console.error('Error fetching user:', error);
+            return { success: false, message: error.message };
+        }
+    }
 }
+
+
 // Fetch all users export the UserService class
 module.exports = UserService

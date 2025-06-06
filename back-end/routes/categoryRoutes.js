@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const CategoryService = require('../services/categoryServices');
 const db = require('../models');
+const ValidationUtils = require('../utils/inputValidation');
 
 const categoryService = new CategoryService(db);
 
