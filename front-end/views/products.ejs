@@ -275,9 +275,9 @@
       <div class="modal-body">
         <form id="editProductForm">
           <div class="mb-3">
-            <label class="form-label">id</label>
+            <label class="form-label">ID</label>
             <input type="text" class="form-control" id="editProductId" readonly>
-          </div>
+          </div>          
           
           <div class="mb-3">
             <label for="editProductName" class="form-label">Name</label>
@@ -287,20 +287,23 @@
           <div class="mb-3">
             <label for="editProductBrand" class="form-label">Brand</label>
             <select class="form-select" id="editProductBrand" required>
-              <option value="Apple">Apple</option>
-              <option value="Samsung">Samsung</option>
-              <option value="Xiaomi">Xiaomi</option>
-              <option value="Other">Other</option>
+              <option value="1">Apple</option>
+              <option value="2">Samsung</option>
+              <option value="3">Xiaomi</option>
+              <option value="4">MXQ</option>
             </select>
           </div>
           
           <div class="mb-3">
             <label for="editProductCategory" class="form-label">Category</label>
             <select class="form-select" id="editProductCategory" required>
-              <option value="Phones">Phones</option>
-              <option value="TVs">TVs</option>
-              <option value="Watches">Watches</option>
-              <option value="Desktops">Desktops</option>
+              <option value="1">Phones</option>
+              <option value="2">TVs</option>
+              <option value="3">Watches</option>
+              <option value="4">Desktops</option>
+              <option value="5">Laptops</option>
+              <option value="6">Tablets</option>
+
             </select>
           </div>
           
@@ -318,6 +321,12 @@
             <label for="editProductUnitPrice" class="form-label">Price</label>
             <input type="number" step="0.01" class="form-control" id="editProductUnitPrice" required>
           </div>
+
+          <div class="mb-3">
+            <label for="editProductDiscount" class="form-label">Discount (%)</label>
+            <input type="number" step="0.01" class="form-control" id="editProductDiscount" value="0">
+          </div>
+          
           
           <div class="mb-3">
             <label for="editProductImageUrl" class="form-label">Image URL</label>

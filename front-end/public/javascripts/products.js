@@ -38,8 +38,8 @@ function displayProducts(products) {
             <td>${product.imgurl}</td>
             <td><img src="${product.imgurl}" alt="${product.name}" width="50"></td>
             <td>${product.quantity}</td>
-            <td>${product.brand}</td>
-            <td>${product.category}</td>
+            <td data-brand-id="${product.brandId}">${product.brand}</td>
+            <td data-category-id="${product.categoryId}">${product.category}</td>
             <td class="is-deleted-cell">${product.isdeleted ? 'Yes' : 'No'}</td>
             <td>${product.createdAt}</td>
             <td>
@@ -78,6 +78,81 @@ function deleteButton() {
             console.error('Error deleting product:', error);
             alert(error.message);
         });
+}
+
+// ✅ Update the table row to show isDeleted: Yes
+function updateButton(productId) {
+    // Get row data from the table
+    const row = document.querySelector(`tr[data-id="${productId}"]`);
+    if (!row) return;
+
+    const cells = row.children;
+
+    // Populate the modal form with row data
+    document.getElementById('editProductId').value = cells[0].textContent;
+    document.getElementById('editProductName').value = cells[1].textContent;
+    document.getElementById('editProductDescription').value = cells[2].textContent;
+    document.getElementById('editProductUnitPrice').value = cells[3].textContent;
+    document.getElementById('editProductDiscount').value = cells[4].textContent || 0;
+    document.getElementById('editProductImageUrl').value = cells[5].textContent;
+    document.getElementById('editProductQuantity').value = cells[7].textContent;
+    document.getElementById('editProductBrand').value = cells[8].getAttribute('data-id');
+    document.getElementById('editProductCategory').value = cells[9].getAttribute('data-id');
+
+    document.getElementById('editProductIsDeleted').checked = cells[10].textContent.trim() === 'Yes';
+
+    // Show the modal
+    const editModal = new bootstrap.Modal(document.getElementById('editProductModal'));
+    editModal.show();
+}
+
+async function updateProduct() {
+    const productId = document.getElementById('editProductId').value;
+
+    const updatedData = {
+        name: document.getElementById('editProductName').value,
+        description: document.getElementById('editProductDescription').value,
+        unitPrice: parseFloat(document.getElementById('editProductUnitPrice').value),
+        discount: parseFloat(document.getElementById('editProductDiscount').value) || 0,
+        imgUrl: document.getElementById('editProductImageUrl').value,
+        quantity: parseInt(document.getElementById('editProductQuantity').value, 10),
+        brandId: document.getElementById('editProductBrand').value,
+        categoryId: document.getElementById('editProductCategory').value,
+        isDeleted: document.getElementById('editProductIsDeleted').checked   
+    };
+
+    console.log('Payload being sent:', JSON.stringify(updatedData));
+
+
+    try {
+        const response = await fetch(`http://localhost:3000/products/${productId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(updatedData)
+        });
+
+        console.log('Response Status:', response.status);
+
+        if (!response.ok) {
+            const errorDetails =await response.text(); // Log raw response
+            console.error('Server response:', errorDetails);
+            throw new Error('Failed to update product');
+        }
+
+        const responseData = await response.json();
+        console.log('Response Data:', responseData);
+
+        if (responseData.success || responseData.status === 'success') {
+            alert('Product updated successfully!');
+        } else {
+            alert(`Failed to update product: ${responseData.message || 'Unknown error'}`);
+        }
+    } catch (error) {
+        console.error('Error updating product:', error);
+        alert(`Update failed: ${error.message}`);
+    }
 }
 
 // ✅ Update the table row to show isDeleted: Yes

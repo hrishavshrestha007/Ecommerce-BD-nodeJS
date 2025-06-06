@@ -38,13 +38,32 @@ function displayBrands(brands) {
             <td>${brand.id}</td>
             <td>${brand.name}</td>
             <td>
-                <button>Edit</button>
-                <button>Delete</button>
+                <button class="btn btn-warning" onclick="editBrand(${brand.id})">Edit</button>
+                <button class="btn btn-danger" onclick="deleteBrand(${brand.id})">Delete</button>>
             </td>
         `;
         tableBody.appendChild(row);
     });
 }
+
+function updateBrand() {
+    const brandId = document.getElementById('editBrandId').value;
+    const brandName = document.getElementById('editBrandName').value;
+    const brandDescription = document.getElementById('editBrandDescription').value;
+    const brandImageUrl = document.getElementById('editBrandImageUrl').value;
+    const isDeleted = document.getElementById('editBrandIsDeleted').checked;
+  
+    const updatedBrand = {
+      id: brandId,
+      name: brandName,
+      description: brandDescription,
+      imageUrl: brandImageUrl,
+      isDeleted: isDeleted
+    };
+  
+    // Send updatedBrand to the server via an API call (e.g., fetch or axios)
+    console.log('Updated Brand:', updatedBrand);
+  }
 
 document.addEventListener('DOMContentLoaded', () => {
     fetchBrands();
