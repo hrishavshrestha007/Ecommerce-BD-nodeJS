@@ -38,16 +38,115 @@ function displayRoles(roles) {
             <td>${role.id}</td>
             <td>${role.name}</td>
             <td>
-                <button>Edit</button>
-                <button>Delete</button>
+                <button class="btn btn-warning" onclick="editRole(${role.id})">Edit</button>
+                <button class="btn btn-danger" onclick="deleteRole(${role.id})">Delete</button>
             </td>
         `;
         tableBody.appendChild(row);
     });
 }
 
+async function updateRole() {
+    const roleId = document.getElementById('editRoleId').value;
+    const roleName = document.getElementById('editRoleName').value.trim();
+
+    if (!roleName) {
+        alert('Role name cannot be empty.');
+        return;
+    }
+
+    const updatedRole = {
+        name: roleName
+    };
+
+    try {
+        const response = await fetch(`http://localhost:3000/roles/${roleId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatedRole)
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('Update failed:', errorText);
+            alert('Failed to update role');
+            return;
+        }
+
+        const result = await response.json();
+        console.log('Updated role:', result);
+        alert('Role updated successfully!');
+
+        // Optionally refresh the role list or update the row in table
+        fetchRoles();
+
+        // Hide the modal after successful update
+        bootstrap.Modal.getInstance(document.getElementById('editRoleModal')).hide();
+    } catch (error) {
+        console.error('Error updating role:', error);
+        alert('An error occurred while updating the role.');
+    }
+}
+
+async function editRole(roleId) {
+    try {
+        const response = await fetch(`http://localhost:3000/roles/${roleId}`);
+        const data = await response.json();
+        const role = data.data.data || {}; 
+        console.log('Role to edit:', role);
+        console.log('Role ID:', role.id);
+
+        document.getElementById('editRoleId').value = role.id;
+        document.getElementById('editRoleName').value = role.name || '';
+
+        const editModal = new bootstrap.Modal(document.getElementById('editRoleModal'));
+        editModal.show();
+    } catch (err) {
+        console.error('Error fetching role details:', err);
+        alert('Failed to load role for editing.');
+    }
+}
+
+function deleteRole() {
+    console.log('deleteRole function called');
+    const roleId = prompt('Enter the ID of the role to delete:');
+    if (!roleId) return;
+
+    fetch(`http://localhost:3000/roles/${roleId}`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ isDeleted: true })
+    })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Failed to delete role');
+            }
+            return response.json();
+        })
+        .then(() => {
+            alert('Role marked as deleted successfully');
+            updateRoleRow(roleId); // Update the table row to show isDeleted: Yes
+        })
+        .catch(error => {
+            console.error('Error deleting role:', error);
+            alert(error.message);
+        });
+}
+
+function updateRoleRow(roleId) {
+    // Locate the table row using the roleId
+    const row = document.querySelector(`[data-role-id="${roleId}"]`);
+    if (row) {
+        // Update the row to indicate the role is deleted
+        row.classList.add('deleted'); // Add a CSS class for styling
+        row.querySelector('.status').textContent = 'Deleted'; // Update the status cell
+    } else {
+        console.warn(`Row with roleId ${roleId} not found.`);
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     fetchRoles();
 });
-
-module.exports = { fetchRoles };

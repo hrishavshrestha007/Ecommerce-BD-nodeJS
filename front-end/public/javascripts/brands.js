@@ -39,31 +39,111 @@ function displayBrands(brands) {
             <td>${brand.name}</td>
             <td>
                 <button class="btn btn-warning" onclick="editBrand(${brand.id})">Edit</button>
-                <button class="btn btn-danger" onclick="deleteBrand(${brand.id})">Delete</button>>
+                <button class="btn btn-danger" onclick="deleteBrand(${brand.id})">Delete</button>
             </td>
         `;
         tableBody.appendChild(row);
     });
 }
 
-function updateBrand() {
+async function updateBrand() {
     const brandId = document.getElementById('editBrandId').value;
-    const brandName = document.getElementById('editBrandName').value;
-    const brandDescription = document.getElementById('editBrandDescription').value;
-    const brandImageUrl = document.getElementById('editBrandImageUrl').value;
-    const isDeleted = document.getElementById('editBrandIsDeleted').checked;
-  
+    const brandName = document.getElementById('editBrandName').value.trim();
+
+    if (!brandName) {
+        alert('Brand name cannot be empty.');
+        return;
+    }
+
     const updatedBrand = {
-      id: brandId,
-      name: brandName,
-      description: brandDescription,
-      imageUrl: brandImageUrl,
-      isDeleted: isDeleted
+        name: brandName
     };
-  
-    // Send updatedBrand to the server via an API call (e.g., fetch or axios)
-    console.log('Updated Brand:', updatedBrand);
-  }
+
+    try {
+        const response = await fetch(`http://localhost:3000/brands/${brandId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatedBrand)
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('Update failed:', errorText);
+            alert('Failed to update brand');
+            return;
+        }
+
+        const result = await response.json();
+        console.log('Updated brand:', result);
+        alert('Brand updated successfully!');
+
+        // Optionally refresh the brand list or update the row in table
+        fetchBrands();
+
+        // Hide the modal after successful update
+        bootstrap.Modal.getInstance(document.getElementById('editBrandModal')).hide();
+    } catch (error) {
+        console.error('Error updating brand:', error);
+        alert('An error occurred while updating the brand.');
+    }
+}
+
+async function editBrand(brandId) {
+    try {
+        const response = await fetch(`http://localhost:3000/brands/${brandId}`);
+        const data = await response.json();
+        const brand = data.data; // adjust if your API response differs
+
+        document.getElementById('editBrandId').value = brand.id;
+        document.getElementById('editBrandName').value = brand.name || '';
+
+        const editModal = new bootstrap.Modal(document.getElementById('editBrandModal'));
+        editModal.show();
+    } catch (err) {
+        console.error('Error fetching brand details:', err);
+        alert('Failed to load brand for editing.');
+    }
+}
+
+function deleteBrand() {
+    console.log('deleteBrand function called');
+    const productId = prompt('Enter the ID of the brand to delete:');
+    if (!productId) return;
+
+    fetch(`http://localhost:3000/brands/${productId}`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ isDeleted: true })
+    })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Failed to delete product');
+            }
+            return response.json();
+        })
+        .then(() => {
+            alert('Product marked as deleted successfully');
+            updateTableRow(productId); // Update the table row to show isDeleted: Yes
+        })
+        .catch(error => {
+            console.error('Error deleting product:', error);
+            alert(error.message);
+        });
+}
+
+function updateTableRow(productId) {
+    // Locate the table row using the productId
+    const row = document.querySelector(`[data-brand-id="${productId}"]`);
+    if (row) {
+        // Update the row to indicate the brand is deleted
+        row.classList.add('deleted'); // Add a CSS class for styling
+        row.querySelector('.status').textContent = 'Deleted'; // Update the status cell
+    } else {
+        console.warn(`Row with productId ${productId} not found.`);
+    }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     fetchBrands();
