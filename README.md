@@ -1,28 +1,28 @@
-### REFERENCES
+# REFERENCES
 
-# Clone
+## Clone
 git clone <https://github.com/noroff-backend-1/ep-ca-1-hrishavshrestha007.git>
 
-# Help Received
+## Help Received
 Mads (classmate) helped debug the user authentication flow.
 
-# Online Resources:
-Stack Overflow: Fixing CORS errors in Express.js
+## Online Resources
+Stack Overflow: Fixing CORS error in Express.js
 w3school: looking and getting an idea for a Frontend.
 Bootsrap: using form templets for frontend design
 MDN Web Docs: looking for a function / syntax
 
-# Noroff moodle.
+## Noroff moodle
 For "Clean code" 
 
-# AI Tools Used
-Github Copilot
-ChatGPT
-Github Copilot
-used AI to get explanation for Error got on console to know what caused the error. And guide though it.
+## AI Tools Used
+- Github Copilot
+- ChatGPT
+- Github Copilot
+- used AI to get explanation for Error got on console to know what caused the error. And guide though it.
 
 
-# MYSQL DATABASE
+## MySql Database
 The application uses a MySQL database. Below are the steps to set up and configure the database:
 
 1. **Install MySQL:**
@@ -33,7 +33,7 @@ The application uses a MySQL database. Below are the steps to set up and configu
    ```sql
    CREATE DATABASE ecommerce_db;
 
-# Additional Libraries/Packages
+## Additional Libraries/Packages
     "axios": "^1.9.0"
     "bcrypt": "^6.0.0"
     "cookie-parser": "~1.4.4"
