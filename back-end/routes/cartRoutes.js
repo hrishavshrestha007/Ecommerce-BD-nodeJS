@@ -1,14 +1,14 @@
-const express = require('express');
-const router = express.Router();
-const ValidationUtils = require('../utils/inputValidation');
+const express = require('express'); // Importing express to create a router
+const router = express.Router(); // Importing the necessary modules and services
+const ValidationUtils = require('../utils/inputValidation'); // Importing the validation utility for input validation
 
-const { isAuth } = require('../middleware/auth');
+const { isAuth } = require('../middleware/auth'); // Importing the authentication middleware to protect routes
 
-const db = require('../config/db');
-const CartService = require('../services/cartServices');
-const cartService = new CartService(db);
+const db = require('../config/db'); // Importing the database models
+const CartService = require('../services/cartServices');//  Importing the cart service for business logic
+const cartService = new CartService(db); // Initializing the cart service with the database models
 
-router.get('/', isAuth, async (req, res) => {
+router.get('/', isAuth, async (req, res) => { // Middleware to check if the user is authenticated
     try {
         const userId = req.user;
         if (!userId) {
@@ -48,8 +48,8 @@ router.get('/', isAuth, async (req, res) => {
         });
     }
 });
-
-router.post('/', isAuth, async (req, res) => {
+// Route to add an item to the cart
+router.post('/', isAuth, async (req, res) => { // Middleware to check if the user is authenticated by isAuth
     try {
         const userId = req.user;
         if (!userId) {
@@ -97,8 +97,8 @@ router.post('/', isAuth, async (req, res) => {
     }
 });
 
-
-router.post('/checkout/now', isAuth, async (req, res) => {
+// Route to update an item in the cart
+router.post('/checkout/now', isAuth, async (req, res) => { // Middleware to check if the user is authenticated
     try {
         const userId = req.user; // Assuming user authentication middleware sets req.user
 
@@ -116,7 +116,7 @@ router.post('/checkout/now', isAuth, async (req, res) => {
             });
         }
         
-
+        // Standardize response format
         res.status(200).json({
             status: 'success',
             statuscode: 200,

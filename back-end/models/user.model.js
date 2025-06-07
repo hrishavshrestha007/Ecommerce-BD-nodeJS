@@ -1,5 +1,5 @@
 module.exports = (sequelize, DataTypes) => {
-  const User = sequelize.define('User', {
+  const User = sequelize.define('User', { // User model definition
     firstname: {
       type: DataTypes.STRING,
       allowNull: false
@@ -41,11 +41,11 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.STRING,
       allowNull: false
     },
-    roleId: {
+    roleId: { // User role ID
       type: DataTypes.INTEGER,
       defaultValue: 2 // Default to 'User' role
     },
-    membershipId: {
+    membershipId: { // User membership ID
       type: DataTypes.INTEGER,
       defaultValue: 1 // Default to 'Bronze' membership
     }

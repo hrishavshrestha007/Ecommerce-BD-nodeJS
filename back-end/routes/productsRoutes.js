@@ -64,6 +64,8 @@ router.get('/:id', async (req, res) => {
 });
 
 router.post('/', isAdmin, async (req, res) => {
+    console.log('Received POST /products request');
+    console.log('Request body:', req.body);
     const productData = req.body;
 
     // Validate required fields

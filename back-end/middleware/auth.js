@@ -1,6 +1,5 @@
-// Middleware function to determine if the API endpoint request is from an authenticated user
 const jwt = require('jsonwebtoken'); // Import token library
-const tokenStorage = require('../utils/tokenStorage');
+const tokenStorage = require('../utils/tokenStorage'); // Import token storage utility
 const { User, Role } = require('../models'); // Import directly from models instead of db
 
 // Middleware function to check if the user is authenticated
@@ -44,22 +43,23 @@ function isAuth(req, res, next) {
             return res.status(401).jsend.fail('Unauthorized')// Generic unauthorized error for other cases
         }
 
-        // Attach the user ID (from the token payload) to the request object for further use
+        // If verification is successful, attach the user ID from the token payload to the request object
         req.user = decoded.sub;
         next();// Proceed to the next middleware or route handler
     });
 }
 
-async function isAdmin(req, res, next) {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return res.status(401).json({ error: 'Unauthorized: No token provided' });
+// Middleware function to check if the user is an admin
+async function isAdmin(req, res, next) { 
+    const authHeader = req.headers.authorization; // Extract the Authorization header
+    if (!authHeader || !authHeader.startsWith('Bearer ')) { // Check if the Authorization header is present and starts with 'Bearer '
+        return res.status(401).json({ error: 'Unauthorized: No token provided' }); // If not, respond with 401 Unauthorized
     }
 
     const token = authHeader.split(' ')[1]; // Extract the token
 
-    const exists = tokenStorage.has(token);
-    if (!exists) {
+    const exists = tokenStorage.has(token); // Check if the token exists in the active tokens set
+    if (!exists) { // If the token does not exist, respond with 404 Not Found
         return res.status(404).json({ error: 'Token not found.' });
     }
 
@@ -70,11 +70,12 @@ async function isAdmin(req, res, next) {
         // Attach the user ID from the token payload to the request object
         req.user = decoded.sub;
 
-        const userId = req.user;
-        if (!userId) {
+        const userId = req.user; // Extract the user ID from the decoded token
+        if (!userId) { // If no user ID is provided in the token, respond with 403 Forbidden
             return res.status(403).json({ error: 'Forbidden: No user ID provided' });
         }
-
+        
+        // Fetch the user record from the database, including the associated role
         const userRecord = await User.findByPk(userId, {
             include: {
                 model: Role,
@@ -82,6 +83,7 @@ async function isAdmin(req, res, next) {
             }
         });
 
+        // If no user record is found, respond with 403 Forbidden
         if (!userRecord) {
             return res.status(403).json({ error: 'Forbidden: User not found' });
         }
@@ -91,8 +93,9 @@ async function isAdmin(req, res, next) {
             return res.status(403).json({ error: 'Forbidden: User is not an admin' });
         }
 
+        // If the user is an admin, proceed to the next middleware or route handler
         next();
-    } catch (err) {
+    } catch (err) { // Handle errors during token verification or user fetching
         console.error('Admin check error:', err);
         return res.status(500).json({ error: 'Internal Server Error' });
     }

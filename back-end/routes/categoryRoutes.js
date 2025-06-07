@@ -1,12 +1,12 @@
-const express = require('express');
-const router = express.Router();
-const CategoryService = require('../services/categoryServices');
-const db = require('../models');
-const ValidationUtils = require('../utils/inputValidation');
+const express = require('express'); // Importing express to create a router
+const router = express.Router(); // Importing the necessary modules and services
+const CategoryService = require('../services/categoryServices'); // Importing the category service for business logic
+const db = require('../models'); // Importing the database models
+const ValidationUtils = require('../utils/inputValidation'); // Importing the validation utility for input validation
 
-const categoryService = new CategoryService(db);
-
-router.get('/', async (req, res) => {
+const categoryService = new CategoryService(db); // Initializing the category service with the database models
+// Category routes for handling category-related operations
+router.get('/', async (req, res) => { // Fetch all categories
     try {
         console.log('Attempting to fetch categories...');
 
@@ -45,7 +45,7 @@ router.get('/', async (req, res) => {
         });
     }
 });
-
+// Route to get a category by ID
 router.get('/:id', async (req, res) => {
     const { id } = req.params;
 
