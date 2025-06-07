@@ -16,7 +16,6 @@ MDN Web Docs: looking for a function / syntax
 For "Clean code" 
 
 ## AI Tools Used
-- Github Copilot
 - ChatGPT
 - Github Copilot
 - used AI to get explanation for Error got on console to know what caused the error. And guide though it.
