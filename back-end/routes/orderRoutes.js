@@ -67,19 +67,144 @@ const { isAuth, isAdmin } = require('../middleware/auth');
  */
 // Get all orders for the authenticated user
 router.get('/', isAuth, async (req, res, next) => {
-    try {
-        const userId = req.user;
-        if (!userId) {
-          return res.status(400).json({ error: 'User ID is required' });
-        }
-        const orders = await orderService.getUserOrders(userId); 
-        res.json(orders);
-      } catch (error) {
-        console.error('Error fetching user orders:', error);
-        res.status(500).json({ error: 'Internal Server Error' });
-      }
-    });
+  try {
+    const userId = req.user;
+    if (!userId) {
+      return res.status(400).json({ error: 'User ID is required' });
+    }
+    const orders = await orderService.getUserOrders(userId);
+    res.json(orders);
+  } catch (error) {
+    console.error('Error fetching user orders:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
 
+
+/**
+* @swagger
+* /orders:
+*   get:
+*     summary: Get all orders
+*     description: Retrieve all user orders. Only accessible by admins to view and edit order statuses.
+*     tags:
+*       - Orders
+*     security:
+*       - bearerAuth: []
+*     parameters:
+*       - in: query
+*         name: status
+*         schema:
+*           type: string
+*         description: Filter orders by status (e.g., pending, completed).
+*     responses:
+*       200:
+*         description: Successfully retrieved all orders.
+*         content:
+*           application/json:
+*             schema:
+*               type: object
+*               properties:
+*                 status:
+*                   type: string
+*                   example: success
+*                 statuscode:
+*                   type: integer
+*                   example: 200
+*                 data:
+*                   type: array
+*                   items:
+*                     type: object
+*                     properties:
+*                       id:
+*                         type: string
+*                         example: 123
+*                       userId:
+*                         type: string
+*                         example: 456
+*                       items:
+*                         type: array
+*                         items:
+*                           type: object
+*                           properties:
+*                             productId:
+*                               type: string
+*                               example: 789
+*                             quantity:
+*                               type: integer
+*                               example: 2
+*                       status:
+*                         type: string
+*                         example: pending
+*                       totalPrice:
+*                         type: number
+*                         format: float
+*                         example: 99.99
+*       403:
+*         description: Forbidden. Only admins can access this endpoint.
+*         content:
+*           application/json:
+*             schema:
+*               type: object
+*               properties:
+*                 status:
+*                   type: string
+*                   example: error
+*                 statuscode:
+*                   type: integer
+*                   example: 403
+*                 data:
+*                   type: object
+*                   properties:
+*                     message:
+*                       type: string
+*                       example: Access denied. Admins only.
+*       500:
+*         description: Internal server error.
+*         content:
+*           application/json:
+*             schema:
+*               type: object
+*               properties:
+*                 status:
+*                   type: string
+*                   example: error
+*                 statuscode:
+*                   type: integer
+*                   example: 500
+*                 data:
+*                   type: object
+*                   properties:
+*                     message:
+*                       type: string
+*                       example: Internal server error.
+*                     error:
+*                       type: string
+*                       example: Detailed error message (only in development mode).
+*/
+
+router.get('/userOrders', isAuth, isAdmin, async (req, res) => {
+  try {
+    const { status } = req.query; // Optional query parameter to filter by status
+    const orders = await orderService.getAllOrders(status);
+    res.status(200).json({
+      status: 'success',
+      statuscode: 200,
+      data: orders,
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: 'error',
+      statuscode: 500,
+      data: {
+        message: 'Internal server error',
+        error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+      },
+    });
+  }
+});
+
+module.exports = router;
 /**
  * @swagger
  * /orders/{orderNumber}:
@@ -152,22 +277,24 @@ router.get('/', isAuth, async (req, res, next) => {
  *                   example: Internal Server Error
  */
 // Get specific order by orderNumber
-router.get('/:orderNumber', isAuth, async (req, res, next) => {
-    try {
-        const { orderNumber } = req.params;
-        const userId = req.user;
-    
-        if (!orderNumber || !userId) {
-          return res.status(400).json({ error: 'Missing orderNumber or userId' });
-        }
-    
-        const order = await orderService.getOrderByNumber(orderNumber, userId);
-        res.status(200).json(order);
-      } catch (error) {
-        console.error('Error in getOrderByNumber route:', error.message);
-        res.status(500).json({ error: error.message });
-      }
+router.get('/:orderNumber', isAdmin, async (req, res, next) => {
+  try {
+    const { orderNumber } = req.params;
+
+    if (!orderNumber) {
+      return res.status(400).json({ error: 'Missing orderNumber' });
+    }
+
+    const order = await orderService.getOrderByNumber(orderNumber);
+    res.status(200).json({
+      status: 'success',
+      data: { order }
     });
+  } catch (error) {
+    console.error('Error in getOrderByNumber route:', error.message);
+    res.status(500).json({ error: error.message });
+  }
+});
 
 /**
  * @swagger
@@ -247,13 +374,60 @@ router.get('/:orderNumber', isAuth, async (req, res, next) => {
 // Update order status (admin only)
 router.put('/:orderNumber/status', isAdmin, async (req, res) => {
   try {
+
+    console.log('Updating order status:', req.params.orderNumber, req.body.status);
+
     const order = await orderService.updateOrderStatus(
       req.params.orderNumber,
       req.body.status
     );
-    res.json(order);
+    res.status(200).json({
+      status: 'success',
+      data: { message: 'Order status updated successfully', order }
+    });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({
+      status: 'error',
+      statuscode: 500,
+      data: { message: error.message }
+    });
+  }
+});
+
+router.delete('/:orderNumber', isAuth, isAdmin, async (req, res) => {
+  try {
+    const { orderNumber } = req.params;
+    const userId = req.user;
+
+    if (!orderNumber || !userId) {
+      return res.status(400).json({
+        status: 'error',
+        statuscode: 400,
+        data: { message: 'Missing orderNumber or userId' }
+      });
+    }
+
+    const deletedOrder = await orderService.deleteOrder(orderNumber, userId);
+    if (!deletedOrder) {
+      return res.status(404).json({
+        status: 'error',
+        statuscode: 404,
+        data: { message: 'Order not found' }
+      });
+    }
+
+    res.status(200).json({
+      status: 'success',
+      statuscode: 200,
+      data: { message: 'Order deleted successfully' }
+    });
+  } catch (error) {
+    console.error('Error deleting order:', error.message);
+    res.status(500).json({
+      status: 'error',
+      statuscode: 500,
+      data: { message: error.message }
+    });
   }
 });
 

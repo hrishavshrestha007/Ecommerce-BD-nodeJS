@@ -23,16 +23,37 @@ class OrderService {
       });
     }
 
+
+  // get all orders (admin only)
+  async getAllOrders() {
+    try {
+      const orders = await Order.findAll({
+        include: [
+          {
+            association: 'OrderItems',
+            include: [{ model: Product, as: 'Product' }]
+          },
+          { association: 'Membership' }
+        ],
+        order: [['createdAt', 'DESC']]
+      });
+      return orders;
+    } catch (error) {
+      console.error('Error fetching all orders:', error);
+      throw new Error('An error occurred while fetching orders');
+    }
+  }
+  
   // Get single order by orderNumber (user must own it)
-  async getOrderByNumber(orderNumber, userId) {
-    if (!orderNumber || !userId) {
-      throw new Error('Invalid input: orderNumber and userId are required');
+  async getOrderByNumber(orderNumber) {
+    if (!orderNumber) {
+      throw new Error('Invalid input: orderNumber is required');
     }
   
     try {
-      console.log(`Fetching order with number: ${orderNumber} for user ID: ${userId}`);
       const order = await Order.findOne({
         where: { orderNumber },
+        attributes: ['id', 'orderNumber'],
         include: [
           {
             association: 'OrderItems',
@@ -44,10 +65,6 @@ class OrderService {
   
       if (!order) {
         throw new Error(`Order with number ${orderNumber} not found`);
-      }
-  
-      if (order.userId !== userId) {
-        throw new Error('Unauthorized access to this order');
       }
   
       return order;
@@ -90,6 +107,27 @@ class OrderService {
       throw error;
     }
   }
+
+  // Delete an order by ID
+async deleteOrder(orderId) {
+  if (!orderId) {
+      throw new Error('Invalid orderId');
+  }
+
+  // Find the order by ID
+  const order = await Order.findByPk(orderId);
+  if (!order) {
+      throw new Error('Order not found');
+  }
+
+  try {
+      // Delete the order
+      await order.destroy();
+      return { success: true, message: 'Order deleted successfully' };
+  } catch (error) {
+      throw new Error('An error occurred while deleting the order');
+  }
+}
 
 }
 

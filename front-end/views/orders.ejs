@@ -32,12 +32,56 @@
         <th>Updated</th>
         <th>User Id</th>
         <th>Order Status</th>
+        <th>Options</th>
       </tr>
     </thead>
     <tbody>
 
     </tbody>
   </table>
+
+  <!-- Edit Order Modal -->
+<div class="modal fade" id="editOrderModal" tabindex="-1" aria-labelledby="editOrderModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editOrderModalLabel">Edit Order Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="editOrderForm">
+          <div class="mb-3">
+            <label class="form-label">Order ID</label>
+            <input type="text" class="form-control" id="editOrderId" readonly>
+          </div>
+          
+          <div class="mb-3">
+            <label for="editOrderNumber" class="form-label">Order Number</label>
+            <input type="text" class="form-control" id="editOrderNumber" readonly>
+          </div>
+
+          <div class="mb-3">
+            <label for="editOrderStatus" class="form-label">Order Status</label>
+            <select class="form-select" id="editOrderStatus" required>
+              <option value="Ordered">Ordered</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="editOrderUserId" class="form-label">User ID</label>
+            <input type="text" class="form-control" id="editOrderUserId" readonly>
+          </div>
+        </form>          
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" onclick="updateOrder()">Save changes</button>
+      </div>
+    </div>
+  </div>
+</div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js" integrity="sha384-j1CDi7MgGQ12Z7Qab0qlWQ/Qqz24Gc6BM0thvEMVjHnfYGF0rmFCozFSxQBxwHKO" crossorigin="anonymous"></script>
   <script src="/javascripts/orders.js"></script>
 </body>

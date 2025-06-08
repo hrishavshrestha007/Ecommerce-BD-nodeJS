@@ -26,6 +26,13 @@ async function handleLogin(event) {
             sessionStorage.setItem('authToken', result.data.token);
             sessionStorage.setItem('name', result.data.name);
 
+            // Store user role if available
+        if (result.data.role) {
+            sessionStorage.setItem('userRole', result.data.role);
+        } else {
+            console.warn('User role not found in login response.');
+        }
+
             // Update navbar immediately
             updateNavbarWithName(result.data.name);
 
@@ -60,14 +67,5 @@ document.addEventListener('DOMContentLoaded', function () {
     const storedName = sessionStorage.getItem('name');
     if (storedName) {
         updateNavbarWithName(storedName);
-    }
-});
-
-document.addEventListener('DOMContentLoaded', () => {
-    const loginMessage = document.getElementById('loginMessage');
-    if (loginMessage) {
-        loginMessage.style.display = 'block';
-    } else {
-        console.error('Element with id "loginMessage" not found.');
     }
 });
