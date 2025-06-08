@@ -5,8 +5,66 @@ const UserService = require('../services/userServices');
 const userService = new UserService(db);
 const jwt = require('jsonwebtoken');
 
-
-
+/**
+ * @swagger
+ * /:
+ *   get:
+ *     summary: Get all users
+ *     description: Fetches a list of all users from the database.
+ *     tags:
+ *       - Users
+ *     responses:
+ *       200:
+ *         description: Successfully retrieved the list of users.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: integer
+ *                         example: 1
+ *                       name:
+ *                         type: string
+ *                         example: John Doe
+ *                       email:
+ *                         type: string
+ *                         example: johndoe@example.com
+ *       500:
+ *         description: Internal server error.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 500
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: Internal server error
+ *                     error:
+ *                       type: string
+ *                       example: Detailed error message (only in development mode).
+ */
+// Middleware to check if the user is authenticated
 router.get('/', async (req, res) => {
     try {
         console.log('Attempting to fetch categories...');
@@ -47,6 +105,92 @@ router.get('/', async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /users/{id}:
+ *   get:
+ *     summary: Get user by ID
+ *     description: Fetches a user by their unique ID.
+ *     tags:
+ *       - Users
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The unique ID of the user.
+ *     responses:
+ *       200:
+ *         description: Successfully retrieved the user.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                       example: 123
+ *                     name:
+ *                       type: string
+ *                       example: John Doe
+ *                     email:
+ *                       type: string
+ *                       example: johndoe@example.com
+ *       404:
+ *         description: User not found.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 404
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: User not found.
+ *                     error:
+ *                       type: string
+ *                       example: Detailed error message (only in development mode).
+ *       500:
+ *         description: Internal server error.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 500
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: Internal server error
+ *                     error:
+ *                       type: string
+ *                       example: Detailed error message (only in development mode).
+ */
 // Add a route to get user by ID
 router.get('/:id', async (req, res) => {
     try {
@@ -89,6 +233,112 @@ router.get('/:id', async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /users/{id}:
+ *   put:
+ *     summary: Update user by ID
+ *     description: Updates the details of an existing user by their unique ID.
+ *     tags:
+ *       - Users
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The unique ID of the user to update.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 description: The updated name of the user.
+ *                 example: Jane Doe
+ *               email:
+ *                 type: string
+ *                 description: The updated email of the user.
+ *                 example: janedoe@example.com
+ *               password:
+ *                 type: string
+ *                 description: The updated password of the user.
+ *                 example: NewPassword123!
+ *     responses:
+ *       200:
+ *         description: Successfully updated the user.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                       example: 123
+ *                     name:
+ *                       type: string
+ *                       example: Jane Doe
+ *                     email:
+ *                       type: string
+ *                       example: janedoe@example.com
+ *       400:
+ *         description: Bad request. Invalid input or user not found.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 400
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: User not found or invalid input.
+ *                     error:
+ *                       type: string
+ *                       example: Detailed error message (only in development mode).
+ *       500:
+ *         description: Internal server error.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 500
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: Internal server error
+ *                     error:
+ *                       type: string
+ *                       example: Detailed error message (only in development mode).
+ */
+// Add a route to create a new user
 router.put('/:id', async (req, res) => {
     try {
         const userId = req.params.id;
@@ -132,6 +382,86 @@ router.put('/:id', async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /users/{id}:
+ *   delete:
+ *     summary: Delete user by ID
+ *     description: Deletes a user by their unique ID.
+ *     tags:
+ *       - Users
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The unique ID of the user to delete.
+ *     responses:
+ *       200:
+ *         description: Successfully deleted the user.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: User deleted successfully.
+ *       404:
+ *         description: User not found.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 404
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: User not found.
+ *                     error:
+ *                       type: string
+ *                       example: Detailed error message (only in development mode).
+ *       500:
+ *         description: Internal server error.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 500
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: Internal server error.
+ *                     error:
+ *                       type: string
+ *                       example: Detailed error message (only in development mode).
+ */
 // Add a route to delete user by ID
 router.delete('/:id', async (req, res) => {
     try {

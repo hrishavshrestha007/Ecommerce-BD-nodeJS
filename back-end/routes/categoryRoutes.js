@@ -5,6 +5,64 @@ const db = require('../models'); // Importing the database models
 const ValidationUtils = require('../utils/inputValidation'); // Importing the validation utility for input validation
 
 const categoryService = new CategoryService(db); // Initializing the category service with the database models
+
+/**
+ * @swagger
+ * /categories:
+ *   get:
+ *     summary: Fetch all categories
+ *     description: Retrieve a list of all available categories.
+ *     responses:
+ *       200:
+ *         description: Successfully fetched all categories.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: integer
+ *                         example: 1
+ *                       name:
+ *                         type: string
+ *                         example: Electronics
+ *                       description:
+ *                         type: string
+ *                         example: Category for electronic products
+ *       500:
+ *         description: Internal server error while fetching categories.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 500
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: Internal server error
+ *                     error:
+ *                       type: string
+ *                       example: Detailed error message (only in development mode).
+ */
 // Category routes for handling category-related operations
 router.get('/', async (req, res) => { // Fetch all categories
     try {
@@ -45,6 +103,89 @@ router.get('/', async (req, res) => { // Fetch all categories
         });
     }
 });
+
+/**
+ * @swagger
+ * /categories/{id}:
+ *   get:
+ *     summary: Get a category by ID
+ *     description: Retrieve a specific category by its unique ID.
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: The ID of the category to retrieve.
+ *         schema:
+ *           type: integer
+ *           example: 1
+ *     responses:
+ *       200:
+ *         description: Successfully retrieved the category.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: integer
+ *                       example: 1
+ *                     name:
+ *                       type: string
+ *                       example: Electronics
+ *                     description:
+ *                       type: string
+ *                       example: Category for electronic products
+ *       404:
+ *         description: Category not found.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 404
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: Category not found
+ *       500:
+ *         description: Internal server error while retrieving the category.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 500
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: Internal server error
+ *                     error:
+ *                       type: string
+ *                       example: Detailed error message (only in development mode).
+ */
 // Route to get a category by ID
 router.get('/:id', async (req, res) => {
     const { id } = req.params;
@@ -82,6 +223,89 @@ router.get('/:id', async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /categories:
+ *   post:
+ *     summary: Create a new category
+ *     description: Add a new category to the database.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 description: The name of the category.
+ *                 example: Electronics
+ *     responses:
+ *       200:
+ *         description: Successfully created a new category.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: integer
+ *                       example: 1
+ *                     name:
+ *                       type: string
+ *                       example: Electronics
+ *       400:
+ *         description: Bad request due to missing or invalid category name.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 400
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: Category name is required.
+ *       500:
+ *         description: Internal server error while creating the category.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 500
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: Internal server error
+ *                     error:
+ *                       type: string
+ *                       example: Detailed error message (only in development mode).
+ */
+// Route to create a new category
 router.post('/', async (req, res) => {
     const { name } = req.body;
 
@@ -104,9 +328,9 @@ router.post('/', async (req, res) => {
             });
         }
 
-        res.status(201).json({
+        res.status(200).json({
             status: 'success',
-            statuscode: 201,
+            statuscode: 200,
             data: result.data
         });
     } catch (error) {
@@ -124,6 +348,94 @@ router.post('/', async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /categories/{id}:
+ *   put:
+ *     summary: Update an existing category
+ *     description: Modify the name of an existing category by its unique ID.
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: The ID of the category to update.
+ *         schema:
+ *           type: integer
+ *           example: 1
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 description: The new name of the category.
+ *                 example: Updated Electronics
+ *     responses:
+ *       200:
+ *         description: Successfully updated the category.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: Category updated successfully.
+ *       400:
+ *         description: Bad request due to missing or invalid category name.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 400
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: Category name is required.
+ *       500:
+ *         description: Internal server error while updating the category.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 500
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: Internal server error
+ *                     error:
+ *                       type: string
+ *                       example: Detailed error message (only in development mode).
+ */
+// Route to update an existing category
 router.put('/:id', async (req, res) => {
     const { id } = req.params;
     const { name } = req.body;
@@ -167,6 +479,83 @@ router.put('/:id', async (req, res) => {
     }
 });
 
+
+/**
+ * @swagger
+ * /categories/{id}:
+ *   delete:
+ *     summary: Delete a category
+ *     description: Remove a category from the database by its unique ID.
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: The ID of the category to delete.
+ *         schema:
+ *           type: integer
+ *           example: 1
+ *     responses:
+ *       200:
+ *         description: Successfully deleted the category.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: Category deleted successfully.
+ *       400:
+ *         description: Bad request due to invalid category ID.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 400
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: Invalid category ID. It must be numeric.
+ *       500:
+ *         description: Internal server error while deleting the category.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 500
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     message:
+ *                       type: string
+ *                       example: Internal server error
+ *                     error:
+ *                       type: string
+ *                       example: Detailed error message (only in development mode).
+ */
 router.delete('/:id', async (req, res) => {
     const { id } = req.params;
 

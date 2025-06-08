@@ -13,6 +13,70 @@ const userService = new UserService(db);
 
 const ValidationUtils = require('../utils/inputValidation');
 
+/**
+ * @swagger
+ * /register:
+ *   post:
+ *     summary: Register a new user
+ *     description: Creates a new user account with the provided username, password, and email.
+ *     tags:
+ *       - User Authentication
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - username
+ *               - password
+ *               - email
+ *             properties:
+ *               username:
+ *                 type: string
+ *                 description: The username of the new user. Must be alphanumeric.
+ *                 example: johndoe123
+ *               password:
+ *                 type: string
+ *                 description: The password for the new user.
+ *                 example: StrongPassword123!
+ *               email:
+ *                 type: string
+ *                 description: The email address of the new user.
+ *                 example: johndoe@example.com
+ *     responses:
+ *       201:
+ *         description: User registered successfully.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: User registered successfully.
+ *       400:
+ *         description: Bad request. Validation errors or user already exists.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: Username is required.
+ *       500:
+ *         description: Internal server error.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: An error occurred during registration.
+ */
+// Register a new user
 router.post('/register', async (req, res) => {
     const userData = req.body;
 
@@ -61,6 +125,96 @@ router.post('/register', async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /login:
+ *   post:
+ *     summary: User login
+ *     description: Authenticates a user with their username or email and password, and returns a token upon successful login.
+ *     tags:
+ *       - User Authentication
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - username
+ *               - password
+ *             properties:
+ *               username:
+ *                 type: string
+ *                 description: The username or email of the user.
+ *                 example: johndoe123
+ *               password:
+ *                 type: string
+ *                 description: The password of the user.
+ *                 example: StrongPassword123!
+ *     responses:
+ *       200:
+ *         description: Login successful.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 result:
+ *                   type: string
+ *                   example: success
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     result:
+ *                       type: string
+ *                       example: You are logged in
+ *                     id:
+ *                       type: integer
+ *                       example: 1
+ *                     email:
+ *                       type: string
+ *                       example: johndoe@example.com
+ *                     name:
+ *                       type: string
+ *                       example: John Doe
+ *                     token:
+ *                       type: string
+ *                       example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+ *       400:
+ *         description: Bad request. Missing or invalid username/password.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: Username is required.
+ *       401:
+ *         description: Unauthorized. Invalid credentials.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: Invalid username or password.
+ *       500:
+ *         description: Internal server error.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: An error occurred during login.
+ */
+// Login endpoint
 router.post('/login', async (req, res) => {
     const { username, password } = req.body;
 
@@ -114,6 +268,62 @@ router.post('/login', async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /logout:
+ *   post:
+ *     summary: User logout
+ *     description: Logs out a user by invalidating their token.
+ *     tags:
+ *       - User Authentication
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Logout successful.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 result:
+ *                   type: string
+ *                   example: Logout Successful.
+ *                 statuscode:
+ *                   type: integer
+ *                   example: 200
+ *       400:
+ *         description: Bad request. No token provided.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: No token provided.
+ *       404:
+ *         description: Token not found.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: Token not found.
+ *       500:
+ *         description: Internal server error.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: An error occurred during logout.
+ */
+// Logout endpoint
 router.post('/logout', async (req, res) => {
     console.log('Logout request received: ', req.headers.authorization);
     console.log('Autho: ', req.headers['authorization']);

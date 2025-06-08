@@ -1,97 +1,96 @@
-/*const express = require('express');
-const router = express.Router();
-const ValidationUtils = require('../utils/inputValidation');
-
-const db = require('../config/db');
-const SearchService = require('../services/searchServices');
-const searchService = new SearchService(db);
-
-router.get('/', async (req, res) => {
-    try {
-        const { query } = req.query;
-
-        if (!query) {
-            return res.status(400).json({ error: 'Missing query parameter' });
-        }
-
-        await searchService.search(query, res);
-    } catch (error) {
-        console.error('Search route error:', error);
-        res.status(500).json({
-            status: 'error',
-            statuscode: 500,
-            data: {
-                message: 'Internal server error',
-                ...(process.env.NODE_ENV === 'development' && { error: error.message })
-            }
-        });
-    }
-});
-
-// Example route for searching by category
-router.get('/category', async (req, res) => {
-    try {
-        const { category } = req.query;
-
-        if (!category) {
-            return res.status(400).json({ error: 'Missing category parameter' });
-        }
-
-        const products = await searchService.searchByCategory(category);
-
-        if (!products || products.length === 0) {
-            return res.status(404).json({ error: 'No products found for the specified category' });
-        }
-
-        res.status(200).json({ status: 'success', data: products });
-    } catch (error) {
-        console.error('Search by category error:', error);
-        res.status(500).json({
-            status: 'error',
-            statuscode: 500,
-            data: {
-                message: 'Internal server error',
-                ...(process.env.NODE_ENV === 'development' && { error: error.message })
-            }
-        });
-    }
-});
-
-router.get('/brand', async (req, res) => {
-    try {
-        const { brand } = req.query;
-
-        if (!brand) {
-            return res.status(400).json({ error: 'Missing brand parameter' });
-        }
-
-        const products = await searchService.searchByBrands(brand);
-
-        if (!products || products.length === 0) {
-            return res.status(404).json({ error: 'No products found for the specified brand' });
-        }
-
-        res.status(200).json({ status: 'success', data: products });
-    } catch (error) {
-        console.error('Search by brand error:', error);
-        res.status(500).json({
-            status: 'error',
-            statuscode: 500,
-            data: {
-                message: 'Internal server error',
-                ...(process.env.NODE_ENV === 'development' && { error: error.message })
-            }
-        });
-    }
-});
-
-module.exports = router;*/
-
+// This file defines the search routes for the application.
 const express = require('express');
 const router = express.Router();
 const SearchService = require('../services/searchServices');
 const searchService = new SearchService(require('../config/db'));
 
+/**
+ * @swagger
+ * /search:
+ *   get:
+ *     summary: Search for products
+ *     description: Search for products based on query, category, or brand. At least one parameter must be provided.
+ *     parameters:
+ *       - in: query
+ *         name: query
+ *         schema:
+ *           type: string
+ *         description: The search query string.
+ *       - in: query
+ *         name: category
+ *         schema:
+ *           type: string
+ *         description: The category to filter products by.
+ *       - in: query
+ *         name: brand
+ *         schema:
+ *           type: string
+ *         description: The brand to filter products by.
+ *     responses:
+ *       200:
+ *         description: Successfully retrieved search results.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: success
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     count:
+ *                       type: integer
+ *                       example: 10
+ *                     items:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           id:
+ *                             type: string
+ *                             example: "12345"
+ *                           name:
+ *                             type: string
+ *                             example: "Product Name"
+ *                           imgurl:
+ *                             type: string
+ *                             example: "https://example.com/image.jpg"
+ *                           isdeleted:
+ *                             type: integer
+ *                             example: 0
+ *       400:
+ *         description: Bad request due to missing search parameters.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 message:
+ *                   type: string
+ *                   example: Please provide at least one search parameter (query, category, or brand)
+ *       500:
+ *         description: Internal server error during search.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: error
+ *                 message:
+ *                   type: string
+ *                   example: An error occurred during search
+ *                 details:
+ *                   type: string
+ *                   example: Detailed error message (only in development mode)
+ */
+// Search endpoint to handle product searches
 router.get('/', async (req, res) => {
     try {
         const { query, category, brand } = req.query;
